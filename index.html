@@ -10,6 +10,8 @@
 <meta property="og:image" content="https://princess-kirana.github.io/Kirana-berbakti/logo.png">
 <meta property="og:url" content="https://princess-kirana.github.io/Kirana-berbakti/">
 <meta name="theme-color" content="#2f6fe4">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff7e0;--ink:#2a2a4a;--blue:#2f6fe4;--pink:#ff7aa8;--sun:#ffc93c;--green:#2fb27a;--card:#fff;--line:#2a2a4a}
@@ -44,8 +46,8 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 .seg button{flex:1;padding:8px 4px;font-size:1rem;font-weight:700;border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--sun);color:#2a2a4a}
 .bar{display:flex;justify-content:space-between;font-weight:800;font-family:"Baloo 2";font-size:1.1rem;margin-bottom:8px}
-#board{position:relative;width:100%;aspect-ratio:1199/1312;display:grid;gap:2px;background:var(--line);border:3px solid var(--line);border-radius:14px;overflow:hidden;touch-action:manipulation}
-.pc{background-repeat:no-repeat;cursor:pointer;position:relative;border:0;padding:0}
+#board{position:relative;width:100%;aspect-ratio:1199/1312;display:block;background:var(--line);border:3px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}#board:focus-visible{outline:4px solid var(--sun)}
+.pc{position:absolute;background-repeat:no-repeat;cursor:pointer;border:0;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.45);transition:left .14s,top .14s}#slot{position:absolute;box-sizing:border-box;border:3px dashed rgba(255,255,255,.75);background:rgba(255,255,255,.15)}.fadein{animation:fi .7s}@keyframes fi{from{opacity:0}}
 .pc.sel{outline:5px solid var(--pink);outline-offset:-5px;z-index:2;filter:brightness(1.1)}
 .pc.ok::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px rgba(47,178,122,.9)}
 #hint{position:absolute;inset:0;background-size:cover;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -91,6 +93,15 @@ fieldset{border:0;padding:0;margin:8px 0}
 .ni{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:2px dashed rgba(127,127,127,.4)}
 .ni span{flex:1;white-space:pre-wrap}
 .note-box-hint{opacity:.8}
+h3{margin:14px 0 4px}
+.week{display:flex;gap:4px}.dot{flex:1;text-align:center;font-size:.8rem}
+.dot i{display:block;width:30px;height:30px;margin:3px auto;border-radius:50%;border:3px solid var(--line)}.dot i.f{background:var(--green)}.dot i.p{background:var(--sun)}
+.acts{margin:6px 0}.pa{width:100%;margin-top:6px}audio{max-width:100%}
+.rec{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 1 40%}
+canvas{max-width:100%}
+select.nm{appearance:auto}
+.tile:last-child:nth-child(odd){grid-column:1/-1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -106,18 +117,32 @@ fieldset{border:0;padding:0;margin:8px 0}
   <label for="name"><b>Nama pemain</b></label>
   <input class="nm" id="name" maxlength="16" placeholder="Tulis namamu" autocomplete="off">
   <button class="btn" data-go="pick">Main Puzzle</button>
+  <div class="fb" id="remBanner" hidden></div>
+  <h3>Belajar</h3>
   <div class="tiles">
    <button class="tile" data-go="info">Cara Berbakti</button>
    <button class="tile" data-go="doa">Doa untuk Orang Tua</button>
    <button class="tile" data-go="wafat">Berbakti pada yang Telah Wafat</button>
    <button class="tile" data-go="hadis">Hadis tentang Orang Tua</button>
+   <button class="tile" data-go="kisah">Kisah Teladan</button>
+  </div>
+  <h3>Berbuat Baik</h3>
+  <div class="tiles">
+   <button class="tile" data-go="amalan">Amalan Harian</button>
    <button class="tile" data-go="kirim">Kirim Doa</button>
+   <button class="tile" data-go="pesan">Pesan Orang Tua</button>
+   <button class="tile" data-go="kartu">Kartu Ucapan</button>
    <button class="tile" data-go="notes">Catatan Kirana</button>
+  </div>
+  <h3>Lainnya</h3>
+  <div class="tiles">
    <button class="tile" data-go="scores">Papan Skor</button>
    <button class="tile" data-go="tips">Tips Main</button>
    <button class="tile" data-go="tentang">Tentang &amp; Saran</button>
+   <button class="tile" id="pwaBtn">Pasang di HP</button>
    <button class="tile wa" data-share>Bagikan ke WhatsApp</button>
   </div>
+  <p id="pwaMsg" role="status"></p>
  </div>
  <p class="credit">Game dibuat oleh KIRANA CANTIK</p>
 </section>
@@ -145,8 +170,9 @@ fieldset{border:0;padding:0;margin:8px 0}
  <div class="card">
   <h2>Tips Main Game</h2>
   <ul class="list">
-   <li><b>Cara main:</b> ketuk satu pecahan, lalu ketuk pecahan lain untuk menukar posisinya.</li>
-   <li><b>Pecahan benar</b> diberi garis hijau. Kerjakan bagian tepi dan wajah dulu.</li>
+   <li><b>Cara main:</b> geser kepingan dengan jari ke ruang kosong di pojok kiri bawah. Ketuk kepingan yang bersebelahan dengan ruang kosong juga bisa.</li>
+   <li><b>Kepingan yang benar</b> diberi garis hijau. Susun baris paling atas dulu, lalu turun ke bawah. Kepingan terakhir muncul saat puzzle selesai.</li>
+   <li><b>Pasang di HP:</b> ketuk "Pasang di HP" di halaman utama supaya game bisa dibuka seperti aplikasi, bahkan tanpa internet.</li>
    <li><b>Butuh bantuan?</b> Tahan tombol "Intip Gambar" untuk melihat gambar utuh.</li>
    <li><b>Mulai dari Mudah</b> (9 pecahan), lalu naik ke Sedang (16) dan Sulit (25).</li>
    <li><b>Mau gambar sendiri?</b> Di menu Pilih Gambar, ketuk "Tambah Gambar Sendiri" lalu pilih foto dari perangkatmu.</li>
@@ -160,9 +186,9 @@ fieldset{border:0;padding:0;margin:8px 0}
  <div class="card">
   <h2>Pilih Gambar &amp; Tingkat</h2>
   <div class="seg" id="seg" role="group" aria-label="Tingkat kesulitan">
-   <button data-n="3" aria-pressed="true">Mudah<br><small>9 pecahan</small></button>
-   <button data-n="4" aria-pressed="false">Sedang<br><small>16 pecahan</small></button>
-   <button data-n="5" aria-pressed="false">Sulit<br><small>25 pecahan</small></button>
+   <button data-n="3" aria-pressed="true">Mudah<br><small>9 petak</small></button>
+   <button data-n="4" aria-pressed="false">Sedang<br><small>16 petak</small></button>
+   <button data-n="5" aria-pressed="false">Sulit<br><small>25 petak</small></button>
   </div>
   <div class="grid" id="pickGrid"></div>
   <button class="btn sun" id="addPic">Tambah Gambar Sendiri</button>
@@ -175,7 +201,8 @@ fieldset{border:0;padding:0;margin:8px 0}
 
 <section id="play" class="screen">
  <div class="bar"><span id="ttl"></span><span id="mv">Langkah: 0</span><span id="tm">0:00</span></div>
- <div id="board"><div id="hint"></div></div>
+ <div id="board" aria-label="Papan puzzle geser"><div id="slot"></div><div id="hint"></div></div>
+ <p style="text-align:center;margin:6px 0"><small>Geser kepingan ke ruang kosong di pojok kiri bawah.</small></p>
  <div style="text-align:center;margin-top:10px">
   <button class="btn small sun" id="peek">Intip Gambar</button>
   <button class="btn small green" id="reshuffle">Acak Ulang</button>
@@ -310,6 +337,90 @@ fieldset{border:0;padding:0;margin:8px 0}
  </div>
 </section>
 
+<section id="kisah" class="screen">
+ <div class="card">
+  <h2>Kisah Teladan</h2>
+  <div id="ksList"></div>
+  <div id="ksView" hidden>
+   <div id="ksBody"></div>
+   <button class="btn green" id="ksStart">Uji Pemahaman</button>
+   <div id="ksQuiz"></div>
+   <button class="btn sun" id="ksBack">Pilih Kisah Lain</button>
+  </div>
+  <button class="btn" data-go="home">Kembali</button>
+ </div>
+</section>
+
+<section id="amalan" class="screen">
+ <div class="card">
+  <h2>Amalan Harian</h2>
+  <p>Centang kebaikan yang sudah kamu lakukan hari ini.</p>
+  <div class="bar"><span>Hari ini: <b id="amToday">0/6</b></span><span>Beruntun: <b id="amStreak">0</b> hari</span></div>
+  <div id="amList"></div>
+  <p id="amMsg" role="status"></p>
+  <h3>7 hari terakhir</h3>
+  <div class="week" id="amWeek"></div>
+  <p><small>Hari dihitung berhasil bila minimal 3 amalan dicentang.</small></p>
+  <h3>Pengingat Mingguan</h3>
+  <p>Ingatkan dirimu menelepon atau mengunjungi orang tua. Pengingat dibuat lewat aplikasi Kalender di HP-mu.</p>
+  <label for="rmDay"><b>Hari</b></label>
+  <select class="nm" id="rmDay"><option value="1">Senin</option><option value="2">Selasa</option><option value="3">Rabu</option><option value="4">Kamis</option><option value="5">Jumat</option><option value="6">Sabtu</option><option value="0" selected>Minggu</option></select>
+  <label for="rmTime"><b>Jam</b></label>
+  <input class="nm" id="rmTime" type="time" value="18:00">
+  <label for="rmText"><b>Pengingat</b></label>
+  <input class="nm" id="rmText" maxlength="60" value="Telepon atau kunjungi orang tua">
+  <button class="btn sun" id="rmSave">Simpan dan Tambahkan ke Kalender</button>
+  <button class="btn small pink" id="rmDel">Hapus Pengingat</button>
+  <p id="rmMsg" role="status"></p>
+  <button class="btn" data-go="home">Kembali</button>
+ </div>
+</section>
+
+<section id="pesan" class="screen">
+ <div class="card">
+  <h2>Pesan Orang Tua untuk Anak</h2>
+  <p>Ayah, Ibu, Kakek, atau Nenek bisa menulis atau merekam pesan untuk anak. Pesan tersimpan di perangkat ini.</p>
+  <h3>Tinggalkan Pesan</h3>
+  <label for="pFrom"><b>Dari siapa?</b></label>
+  <input class="nm" id="pFrom" maxlength="30" placeholder="Contoh: Ibu">
+  <div class="chips" id="pChips"><button class="btn small" data-pf="Ayah">Ayah</button><button class="btn small" data-pf="Ibu">Ibu</button><button class="btn small" data-pf="Kakek">Kakek</button><button class="btn small" data-pf="Nenek">Nenek</button></div>
+  <label for="pText"><b>Pesan tertulis</b></label>
+  <textarea class="nm" id="pText" rows="4" maxlength="600" placeholder="Tulis pesan untuk anak..."></textarea>
+  <div class="chips" id="pTpl"></div>
+  <div class="rec">
+   <button class="btn sun small" id="pRec">Rekam Suara</button><span id="pTime">0:00</span>
+   <button class="btn small pink" id="pDrop" hidden>Buang Rekaman</button>
+  </div>
+  <audio id="pPrev" controls hidden></audio>
+  <button class="btn green" id="pSave">Simpan Pesan</button>
+  <p id="pOut" role="status"></p>
+  <p><small>Rekaman suara hanya disimpan di perangkat ini, tidak diunggah ke GitHub. Gunakan Unduh Suara bila ingin menyimpan cadangan.</small></p>
+  <h3>Pesan Tersimpan</h3>
+  <div id="pList"></div>
+  <div class="nbox" data-cat="pesan"></div>
+  <button class="btn" data-go="home">Kembali</button>
+ </div>
+</section>
+
+<section id="kartu" class="screen">
+ <div class="card">
+  <h2>Kartu Ucapan</h2>
+  <div class="seg wrap" id="kaT" role="group" aria-label="Jenis kartu"><button data-k="ibu" aria-pressed="true">Hari Ibu</button><button data-k="ayah" aria-pressed="false">Hari Ayah</button><button data-k="terima" aria-pressed="false">Terima Kasih</button><button data-k="maaf" aria-pressed="false">Minta Maaf</button></div>
+  <label for="kaTo"><b>Untuk</b></label>
+  <input class="nm" id="kaTo" maxlength="30" placeholder="Contoh: Ibu">
+  <label for="kaFrom"><b>Dari</b></label>
+  <input class="nm" id="kaFrom" maxlength="30">
+  <label for="kaMsg"><b>Pesan</b></label>
+  <textarea class="nm" id="kaMsg" rows="4" maxlength="240"></textarea>
+  <canvas id="kaCv" width="1080" height="1350" style="width:100%;border:3px solid var(--line);border-radius:14px" aria-label="Pratinjau kartu ucapan"></canvas>
+  <button class="btn wa" id="kaShare">Bagikan Kartu</button>
+  <button class="btn sun" id="kaDl">Unduh Gambar</button>
+  <p id="kaOut" role="status"></p>
+  <p><small>Hari Ibu di Indonesia diperingati setiap 22 Desember, dan Hari Ayah Nasional setiap 12 November.</small></p>
+  <button class="btn" data-go="home">Kembali</button>
+ </div>
+</section>
+
 <section id="scores" class="screen">
  <div class="card">
   <h2>Papan Skor</h2>
@@ -352,10 +463,10 @@ function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
 function refreshPics(){PICS.length=BASE;CUSTOM.filter(c=>!c.del).forEach(c=>PICS.push({src:c.src,name:c.name,id:c.id,custom:true,msg:"Ini gambar pilihanmu sendiri. Ceritakan kepada keluargamu kebaikan apa yang kamu lakukan untuk orang tua hari ini."}))}
 CUSTOM=lsGet('kirana-custom',[]);refreshPics();
-[['icon'],['apple-touch-icon']].forEach(([r])=>{const l=document.createElement('link');l.rel=r;l.href=LOGO;document.head.appendChild(l)});
+[['icon']].forEach(([r])=>{const l=document.createElement('link');l.rel=r;l.href=LOGO;document.head.appendChild(l)});
 const $=s=>document.querySelector(s);
 let N=3,cur=0,arr=[],sel=-1,moves=0,t0=0,timer=null,done=false;
-var go=function(id){if(id==='scores')renderBoard();if(id==='pick')buildPick();if(id==='home')greet();if(id==='notes')renderNotes();if(NB.indexOf(id)>=0)renderNoteBoxes();document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('#win').classList.remove('on');clearInterval(timer);window.scrollTo(0,0)};
+var go=function(id){if(id==='scores')renderBoard();if(id==='pick')buildPick();if(id==='home')greet();if(id==='notes')renderNotes();if(NB.indexOf(id)>=0)renderNoteBoxes();if(id==='amalan')renderAmalan();if(id==='pesan')renderPesan();if(id==='kartu')initKartu();if(id==='kisah')ksList();document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('#win').classList.remove('on');clearInterval(timer);window.scrollTo(0,0)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 $('#logoImg').src=LOGO;
 const best=()=>{try{return JSON.parse(localStorage.getItem('kirana-best')||'{}')}catch(e){return{}}};
@@ -366,46 +477,80 @@ function buildPick(){
 buildPick();
 $('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;N=+b.dataset.n;document.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));buildPick()});
 $('#pickGrid').addEventListener('click',e=>{const b=e.target.closest('.pick');if(b)start(+b.dataset.i)});
+function Bh(){return(N-1)*N}
+function nbrs(c){const r=Math.floor(c/N),k=c%N,a=[];if(r>0)a.push(c-N);if(r<N-1)a.push(c+N);if(k>0)a.push(c-1);if(k<N-1)a.push(c+1);return a}
+function solved(){return arr.every((v,i)=>i===Bh()?v===-1:v===i)}
 function shuffle(){
- arr=[...Array(N*N).keys()];
- do{for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}}while(arr.every((v,i)=>v===i));
+ arr=[...Array(N*N).keys()];let b=Bh();arr[b]=-1;let last=-1;
+ for(let i=0;i<N*N*8||solved();i++){
+  const o=nbrs(b).filter(x=>x!==last),m=o[Math.floor(Math.random()*o.length)];
+  arr[b]=arr[m];arr[m]=-1;last=b;b=m;
+ }
+}
+let tiles={};
+function stepTo(p){
+ const b=arr.indexOf(-1),pr=Math.floor(p/N),pc=p%N,br=Math.floor(b/N),bc=b%N;
+ if(pr===br&&pc!==bc)return bc>pc?1:-1;
+ if(pc===bc&&pr!==br)return br>pr?N:-N;
+ return 0;
+}
+function slide(p){
+ const s=stepTo(p);if(!s)return false;
+ let c=arr.indexOf(-1);while(c!==p){arr[c]=arr[c-s];c-=s}
+ arr[p]=-1;return true;
 }
 function start(i){
- cur=i;shuffle();sel=-1;moves=0;done=false;
+ cur=i;shuffle();moves=0;done=false;
  $('#ttl').textContent=PICS[i].name;
- const bd=$('#board');
- bd.style.gridTemplateColumns=`repeat(${N},1fr)`;bd.style.gridTemplateRows=`repeat(${N},1fr)`;
- $('#hint').style.backgroundImage=`url(${PICS[i].src})`;
- render();go('play');
+ const bd=$('#board'),sz=100/N;
+ bd.querySelectorAll('.pc').forEach(x=>x.remove());tiles={};
+ for(let id=0;id<N*N;id++){
+  const d=document.createElement('div');d.className='pc';d.dataset.id=id;d.setAttribute('role','button');d.setAttribute('aria-label','Kepingan '+(id+1));
+  const r=Math.floor(id/N),c=id%N;
+  d.style.cssText=`width:${sz}%;height:${sz}%;background-image:url("${PICS[i].src}");background-size:${N*100}% ${N*100}%;background-position:${c*100/(N-1)}% ${r*100/(N-1)}%`;
+  if(id===Bh())d.hidden=true;
+  bd.insertBefore(d,$('#hint'));tiles[id]=d;
+ }
+ const sl=$('#slot');sl.style.width=sz+'%';sl.style.height=sz+'%';sl.style.left='0';sl.style.top=(N-1)*sz+'%';
+ $('#hint').style.backgroundImage=`url("${PICS[i].src}")`;
+ place();go('play');
  t0=Date.now();clearInterval(timer);timer=setInterval(tick,500);tick();
 }
 function tick(){const s=Math.floor((Date.now()-t0)/1000);$('#tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function render(){
- const bd=$('#board');
- [...bd.querySelectorAll('.pc')].forEach(x=>x.remove());
- arr.forEach((id,pos)=>{
-  const d=document.createElement('button');d.className='pc'+(id===pos?' ok':'')+(pos===sel?' sel':'');
-  d.setAttribute('aria-label','Pecahan '+(pos+1));
-  const r=Math.floor(id/N),c=id%N;
-  d.style.backgroundImage=`url(${PICS[cur].src})`;
-  d.style.backgroundSize=`${N*100}% ${N*100}%`;
-  d.style.backgroundPosition=`${N>1?c*100/(N-1):0}% ${N>1?r*100/(N-1):0}%`;
-  d.onclick=()=>tap(pos);
-  bd.insertBefore(d,$('#hint'));
- });
+function place(){
+ const sz=100/N;
+ arr.forEach((id,i)=>{if(id<0)return;const d=tiles[id];d.style.left=(i%N)*sz+'%';d.style.top=Math.floor(i/N)*sz+'%';d.classList.toggle('ok',id===i)});
  $('#mv').textContent='Langkah: '+moves;
 }
-function tap(p){
- if(done)return;
- if(sel<0){sel=p;sfx('tap');render();return}
- if(sel===p){sel=-1;render();return}
- [arr[sel],arr[p]]=[arr[p],arr[sel]];sel=-1;moves++;sfx('swap');render();
- if(arr.every((v,i)=>v===i))win();
+function afterMove(){moves++;sfx('swap');place();if(solved())finish()}
+function finish(){
+ const d=tiles[Bh()];d.hidden=false;d.style.left='0';d.style.top=(N-1)*100/N+'%';d.classList.add('ok','fadein');
+ win();
 }
+let drag=null;
+(function(){
+ const bd=$('#board');bd.tabIndex=0;
+ bd.addEventListener('pointerdown',e=>{const el=e.target.closest('.pc');if(!el||done)return;drag={id:+el.dataset.id,x:e.clientX,y:e.clientY}});
+ window.addEventListener('pointerup',e=>{
+  if(!drag)return;const d=drag;drag=null;if(done)return;
+  const p=arr.indexOf(d.id);if(p<0)return;
+  const s=stepTo(p);if(!s)return;
+  const dx=e.clientX-d.x,dy=e.clientY-d.y,ax=Math.abs(dx),ay=Math.abs(dy);
+  if(Math.max(ax,ay)<12){slide(p);afterMove();return}
+  const dir=ax>ay?(dx>0?1:-1):(dy>0?N:-N);
+  if(dir===s){slide(p);afterMove()}
+ });
+ window.addEventListener('pointercancel',()=>{drag=null});
+ bd.addEventListener('keydown',e=>{
+  if(done)return;const b=arr.indexOf(-1),k=e.key;let p=-1;
+  if(k==='ArrowLeft'&&b%N<N-1)p=b+1;else if(k==='ArrowRight'&&b%N>0)p=b-1;else if(k==='ArrowUp'&&b<N*(N-1))p=b+N;else if(k==='ArrowDown'&&b>=N)p=b-N;
+  if(p>=0){e.preventDefault();slide(p);afterMove()}
+ });
+})();
 function win(){
  done=true;clearInterval(timer);
  const s=Math.floor((Date.now()-t0)/1000),min=N*N;
- const st=moves<=min*1.6?3:moves<=min*2.6?2:1;
+ const st=moves<=min*6?3:moves<=min*12?2:1;
  const b=best(),k=(PICS[cur].id||cur)+'-'+N;
  if(!b[k]||moves<b[k].moves)b[k]={moves,time:s};
  try{localStorage.setItem('kirana-best',JSON.stringify(b))}catch(e){}
@@ -431,7 +576,7 @@ const nm=$('#name');
 try{nm.value=localStorage.getItem('kirana-name')||''}catch(e){}
 nm.addEventListener('input',()=>{try{localStorage.setItem('kirana-name',nm.value.trim())}catch(e){}});
 function pname(){return nm.value.trim()||'Kirana'}
-function greet(){}
+
 function getBoard(){try{return JSON.parse(localStorage.getItem('kirana-board')||'[]')}catch(e){return[]}}
 function saveRec(){
  let l=getBoard();const i=l.findIndex(x=>x.id===rec.id);
@@ -595,18 +740,18 @@ const smsg=t=>{$('#syncMsg').textContent=t};
 function scheduleSync(){clearTimeout(stm);if(gh().token)stm=setTimeout(()=>sync(false),2500)}
 const b64e=s=>btoa(unescape(encodeURIComponent(s)));
 const b64d=s=>decodeURIComponent(escape(atob(s)));
-function pack(){return{v:1,name:nm.value.trim(),notes:lsGet('kirana-notes',[]),board:getBoard(),custom:CUSTOM}}
+function pack(){return{v:1,name:nm.value.trim(),notes:lsGet('kirana-notes',[]),board:getBoard(),custom:CUSTOM,pesan:lsGet('kirana-pesan',[]),amalan:lsGet('kirana-amalan',{})}}
 function mergeT(a,b){const m=new Map();[...(a||[]),...(b||[])].forEach(x=>{const o=m.get(x.id);if(!o||(x.t||0)>(o.t||0))m.set(x.id,x)});return[...m.values()]}
 function mergeAll(l,r){
  r=r||{};const bm=new Map();
  [...(l.board||[]),...(r.board||[])].forEach(x=>{const o=bm.get(x.id);if(!o||x.pts>o.pts)bm.set(x.id,x)});
- return{v:1,name:l.name||r.name||'',notes:mergeT(l.notes,r.notes),board:[...bm.values()].sort((a,b)=>b.pts-a.pts).slice(0,20),custom:mergeT(l.custom,r.custom).slice(0,12)};
+ return{v:1,name:l.name||r.name||'',notes:mergeT(l.notes,r.notes),board:[...bm.values()].sort((a,b)=>b.pts-a.pts).slice(0,20),custom:mergeT(l.custom,r.custom).slice(0,12),pesan:mergeT(l.pesan,r.pesan),amalan:mergeMap(l.amalan,r.amalan)};
 }
 function apply(m){
- lsSet('kirana-notes',m.notes);lsSet('kirana-board',m.board);
+ lsSet('kirana-notes',m.notes);lsSet('kirana-board',m.board);lsSet('kirana-pesan',m.pesan||[]);lsSet('kirana-amalan',m.amalan||{});
  CUSTOM=m.custom;lsSet('kirana-custom',CUSTOM);refreshPics();
  if(!nm.value.trim()&&m.name)nm.value=m.name;
- buildPick();renderNoteBoxes();if($('#notes').classList.contains('on'))renderNotes();
+ buildPick();renderNoteBoxes();if($('#pesan').classList.contains('on'))renderPesan();if($('#amalan').classList.contains('on'))renderAmalan();if($('#notes').classList.contains('on'))renderNotes();
 }
 function herr(s){return s===401?'Token salah atau kedaluwarsa. Buat token baru.':(s===403||s===404)?'Token tidak punya izin ke repository ini, atau nama repository salah.':(s===409||s===422)?'Terjadi bentrok data. Ketuk Sinkronkan lagi.':'GitHub menjawab dengan kode '+s+'.'}
 async function sync(manual){
@@ -649,9 +794,9 @@ buildPick();
 if(gh().token)setTimeout(()=>sync(false),1500);
 
 /* ================= konten islami, kirim doa, tentang ================= */
-var NB=['doa','wafat','hadis','kirim'];
-const CATL={doa:'Doa',wafat:'Berbakti pada yang wafat',hadis:'Hadis',kirim:'Kirim doa'};
-const VER='1.1.0';
+var NB=['doa','wafat','hadis','kirim','pesan'];
+const CATL={doa:'Doa',wafat:'Berbakti pada yang wafat',hadis:'Hadis',kirim:'Kirim doa',pesan:'Pesan orang tua'};
+const VER='1.2.0';
 const WA_NO='6285604987866';
 
 const DOA=[
@@ -726,7 +871,7 @@ const CARA_WAFAT=[
 {t:'Jadi anak yang saleh',b:'Jaga salat, jujur, rajin belajar, dan berakhlak baik. Itu kebanggaan dan kebaikan yang terus mengalir bagi orang tua.',r:'HR. Muslim'},
 {t:'Ziarah kubur dengan adab',b:'Datang dengan tenang, ucapkan salam, doakan, dan ingat akhirat. Hindari meratap berlebihan.',r:'HR. Muslim'}
 ];
-function doaCard(d){return `<article class="item"><h3>${d.t}</h3><small>${d.s}</small><p class="ar" lang="ar" dir="rtl">${d.ar}</p><p class="la">${d.la}</p><p>${d.arti}</p></article>`}
+function doaCard(d){return `<article class="item"><h3>${d.t}</h3><small>${d.s}</small><p class="ar" lang="ar" dir="rtl">${d.ar}</p><p class="la">${d.la}</p><p>${d.arti}</p><div class="acts"><button class="btn small" data-hear="${d.id}">Dengar</button><button class="btn small sun" data-prac="${d.id}">Rekam Bacaanku</button><audio class="pa" controls hidden></audio><small class="pmsg" role="status" style="display:block"></small></div></article>`}
 $('#doaList').innerHTML=DOA.filter(d=>!d.dead&&d.id!=='fatihah').map(doaCard).join('')+doaCard(DOA.find(d=>d.id==='fatihah'));
 $('#wafatDoa').innerHTML=DOA.filter(d=>d.dead).map(doaCard).join('')+doaCard(DOA.find(d=>d.id==='fatihah'));
 $('#wafatCara').innerHTML=CARA_WAFAT.map(c=>`<article class="item"><h3>${c.t}</h3><small>${c.r}</small><p>${c.b}</p></article>`).join('')+'<p><small>*Hadis Abu Dawud tentang berbakti setelah orang tua wafat dinilai berbeda oleh para ulama; sebagian menilainya dhaif. Maknanya didukung oleh hadis sahih riwayat Muslim di atas.</small></p>';
@@ -816,6 +961,246 @@ $('#fbSend').onclick=()=>{
  $('#fbOut').textContent='Membuka WhatsApp...';
  window.open(`https://wa.me/${WA_NO}?text=${encodeURIComponent(msg)}`,'_blank','noopener');
 };
+
+/* ================= v1.2: amalan, kisah, pesan, kartu, pasang ================= */
+const pad2=n=>String(n).padStart(2,'0');
+const fmtT=s=>Math.floor(s/60)+':'+pad2(s%60);
+function dk(d){d=d||new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+function dlBlob(b,name){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function mergeMap(a,b){const o=Object.assign({},a||{});Object.keys(b||{}).forEach(k=>{if(!o[k]||(b[k].t||0)>(o[k].t||0))o[k]=b[k]});return o}
+
+/* ---------- amalan harian ---------- */
+const AM=[['doa','Mendoakan orang tua'],['bantu','Membantu pekerjaan rumah'],['sopan','Berkata lembut dan sopan'],['sapa','Menelepon atau menyapa orang tua dan kakek-nenek'],['rajin','Belajar atau mengerjakan tugas dengan rajin'],['salam','Salam dan cium tangan saat bertemu atau pamit']];
+const amGet=()=>lsGet('kirana-amalan',{});
+function dayIds(k){return((amGet()[k]||{}).ids)||[]}
+function dayOk(k){return dayIds(k).length>=3}
+function streak(){const d=new Date();let n=0;if(!dayOk(dk(d)))d.setDate(d.getDate()-1);while(dayOk(dk(d))){n++;d.setDate(d.getDate()-1)}return n}
+function renderAmalan(){
+ const ids=dayIds(dk());
+ $('#amList').innerHTML=AM.map(a=>`<label class="chk"><input type="checkbox" value="${a[0]}" ${ids.includes(a[0])?'checked':''}> ${a[1]}</label>`).join('');
+ $('#amToday').textContent=ids.length+'/'+AM.length;
+ $('#amStreak').textContent=streak();
+ const days=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];let h='';
+ for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dk(d),n=dayIds(k).length;h+=`<div class="dot"><i class="${n>=3?'f':n>0?'p':''}"></i>${days[d.getDay()]}</div>`}
+ $('#amWeek').innerHTML=h;
+ const r=lsGet('kirana-rem',null);if(r){$('#rmDay').value=r.day;$('#rmTime').value=r.time;$('#rmText').value=r.text}
+}
+$('#amList').addEventListener('change',()=>{
+ const ids=[...document.querySelectorAll('#amList input:checked')].map(i=>i.value),was=dayOk(dk());
+ const m=amGet();m[dk()]={ids,t:Date.now()};lsSet('kirana-amalan',m);
+ renderAmalan();scheduleSync();sfx('ok');
+ if(!was&&ids.length>=3){$('#amMsg').textContent='Hebat, hari ini berhasil! Terus lakukan besok.';sfx('win')}else $('#amMsg').textContent='';
+});
+function greet(){
+ const r=lsGet('kirana-rem',null),b=$('#remBanner');
+ if(r&&new Date().getDay()===+r.day&&!dayIds(dk()).includes('sapa')){b.textContent='Pengingat hari ini: '+r.text+' (pukul '+r.time+'). Setelah itu, centang di Amalan Harian.';b.hidden=false}else b.hidden=true;
+}
+$('#rmSave').onclick=()=>{
+ const day=+$('#rmDay').value,time=$('#rmTime').value||'18:00',text=($('#rmText').value.trim()||'Telepon atau kunjungi orang tua');
+ lsSet('kirana-rem',{day,time,text});
+ const [hh,mm]=time.split(':').map(Number),d=new Date();d.setHours(hh,mm,0,0);
+ d.setDate(d.getDate()+((day-d.getDay()+7)%7));if(d<new Date())d.setDate(d.getDate()+7);
+ const f=x=>x.getFullYear()+pad2(x.getMonth()+1)+pad2(x.getDate())+'T'+pad2(x.getHours())+pad2(x.getMinutes())+'00';
+ const e=new Date(d.getTime()+30*60000),sm=text.replace(/[\\;,]/g,' ');
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kirana Berbakti//ID','BEGIN:VEVENT','UID:kirana-'+Date.now()+'@princess-kirana.github.io','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),'DTSTART:'+f(d),'DTEND:'+f(e),'RRULE:FREQ=WEEKLY','SUMMARY:'+sm,'BEGIN:VALARM','TRIGGER:-PT0M','ACTION:DISPLAY','DESCRIPTION:'+sm,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ dlBlob(new Blob([ics],{type:'text/calendar'}),'pengingat-orang-tua.ics');
+ $('#rmMsg').textContent='Pengingat disimpan. Buka file yang terunduh untuk menambahkannya ke Kalender.';greet();
+};
+$('#rmDel').onclick=()=>{try{localStorage.removeItem('kirana-rem')}catch(e){}$('#rmMsg').textContent='Pengingat di game dihapus. Hapus juga acaranya di aplikasi Kalender bila sudah ditambahkan.';greet()};
+
+/* ---------- kisah teladan ---------- */
+const KISAH=[
+{t:"Uwais Al-Qarni dan Ibunya",s:"HR. Muslim",
+ p:["Uwais Al-Qarni berasal dari Yaman dan hidup pada zaman Nabi ﷺ, tetapi ia tidak termasuk sahabat yang bertemu langsung dengan beliau.","Dalam hadis riwayat Muslim, Nabi ﷺ menyebut Uwais sebagai orang yang berbakti kepada ibunya. Nabi berpesan agar siapa pun yang bertemu dengannya meminta ia memohonkan ampun untuk mereka.","Setelah Nabi wafat, Umar bin Khattab mencari Uwais, menemuinya, dan meminta didoakan."],
+ l:"Berbakti kepada ibu membuat derajat seseorang mulia di sisi Allah, walaupun ia tidak terkenal.",
+ q:[{q:"Kebaikan apa yang disebut Nabi tentang Uwais?",o:["Berbakti kepada ibunya","Menjadi orang paling kaya","Memimpin pasukan"]},{q:"Apa pesan Nabi kepada orang yang bertemu Uwais?",o:["Meminta Uwais memohonkan ampun untuknya","Meminta Uwais menjadi pemimpin","Meminta Uwais pindah ke Madinah"]}]},
+{t:"Tiga Orang di Dalam Gua",s:"HR. Bukhari dan Muslim",
+ p:["Pada zaman dahulu, tiga orang berlindung di dalam gua saat hujan. Tiba-tiba sebongkah batu besar jatuh menutup mulut gua dan mereka tidak bisa keluar.","Mereka sepakat berdoa kepada Allah dengan menyebut amal saleh yang pernah mereka lakukan dengan ikhlas.","Orang pertama bercerita tentang baktinya kepada orang tua. Ia selalu memberi minum susu kepada kedua orang tuanya sebelum keluarganya sendiri. Suatu malam ia pulang terlambat dan mendapati mereka sudah tidur. Ia memerah susu, lalu berdiri membawa gelas itu dan menunggu mereka bangun sampai fajar, walaupun anak-anaknya menangis kelaparan di dekat kakinya. Setelah orang tuanya bangun, barulah ia memberikan minum itu.","Ia berdoa, jika perbuatan itu ia lakukan karena mengharap rida Allah, mohon dibukakan jalan. Batu itu bergeser sedikit. Setelah dua orang lainnya berdoa dengan amal masing-masing, batu itu terbuka seluruhnya dan mereka keluar dengan selamat."],
+ l:"Berbakti dengan ikhlas adalah amal besar yang bisa menjadi sebab datangnya pertolongan Allah.",
+ q:[{q:"Apa yang dilakukan lelaki itu ketika orang tuanya sudah tidur?",o:["Menunggu mereka bangun untuk memberi minum susu lebih dulu","Membangunkan mereka dengan keras","Meminum susu itu sendiri"]},{q:"Apa yang terjadi setelah ketiganya berdoa dengan amal saleh masing-masing?",o:["Batu terbuka dan mereka keluar dengan selamat","Hujan semakin deras","Gua runtuh"]}]},
+{t:"Abu Hurairah dan Ibunya",s:"HR. Muslim",
+ p:["Abu Hurairah adalah sahabat Nabi ﷺ yang banyak meriwayatkan hadis. Ia sering mengajak ibunya masuk Islam dengan baik, tetapi ibunya menolak.","Suatu hari ibunya mengucapkan kata yang menyakitkan tentang Nabi. Abu Hurairah menangis lalu menemui Nabi ﷺ dan memohon agar beliau mendoakan hidayah untuk ibunya.","Nabi ﷺ pun mendoakannya. Ketika Abu Hurairah pulang, ia mendengar suara air di dalam rumah. Ibunya keluar dan mengucapkan dua kalimat syahadat. Abu Hurairah kembali menemui Nabi dengan menangis bahagia."],
+ l:"Saat orang tua belum sependapat, tetaplah santun, jangan membalas dengan kasar, dan mintakan kebaikan untuk mereka dalam doa.",
+ q:[{q:"Apa yang dilakukan Abu Hurairah saat ibunya menolak dan menyakiti hatinya?",o:["Memohon Nabi mendoakan ibunya","Membentak ibunya","Meninggalkan ibunya"]},{q:"Pelajaran apa dari kisah ini?",o:["Doa dan kesantunan kepada orang tua sangat penting","Orang tua tidak perlu didoakan","Lebih baik menjauh dari orang tua"]}]}
+];
+let ksQ=null;
+function ksList(){
+ $('#ksView').hidden=true;$('#ksList').hidden=false;
+ $('#ksList').innerHTML=KISAH.map((k,i)=>`<button class="note" data-ks="${i}"><b>${k.t}</b><small>${k.s}</small></button>`).join('');
+}
+$('#ksList').addEventListener('click',e=>{
+ const b=e.target.closest('[data-ks]');if(!b)return;
+ const k=KISAH[+b.dataset.ks];ksQ={k,i:0,ok:0};
+ $('#ksList').hidden=true;$('#ksView').hidden=false;
+ $('#ksBody').innerHTML=`<h3>${k.t}</h3><small>${k.s}</small>`+k.p.map(x=>`<p>${x}</p>`).join('')+`<p><b>Pelajaran:</b> ${k.l}</p>`;
+ $('#ksQuiz').innerHTML='';$('#ksStart').hidden=false;window.scrollTo(0,0);
+});
+$('#ksBack').onclick=ksList;
+$('#ksStart').onclick=()=>{ksQ.i=0;ksQ.ok=0;$('#ksStart').hidden=true;ksShow()};
+function ksShow(){
+ const q=ksQ.k.q[ksQ.i];
+ const o=q.o.map((t,i)=>({t,ok:i===0})).sort(()=>Math.random()-.5);
+ $('#ksQuiz').innerHTML=`<h3>Soal ${ksQ.i+1}/${ksQ.k.q.length}</h3><p><b>${q.q}</b></p>`+o.map(x=>`<button class="opt" data-ok="${x.ok}">${x.t}</button>`).join('')+'<div class="fb" id="ksFb" hidden></div>';
+}
+$('#ksQuiz').addEventListener('click',e=>{
+ const b=e.target.closest('.opt');if(!b||$('#ksFb').hidden===false)return;
+ const ok=b.dataset.ok==='true';
+ document.querySelectorAll('#ksQuiz .opt').forEach(x=>{if(x.dataset.ok==='true')x.classList.add('right')});
+ if(ok){ksQ.ok++;sfx('ok')}else{b.classList.add('wrong');sfx('no')}
+ const last=ksQ.i+1>=ksQ.k.q.length;
+ $('#ksFb').hidden=false;$('#ksFb').innerHTML=(ok?'Benar! ':'Belum tepat. ')+(last?`Hasilmu: ${ksQ.ok} dari ${ksQ.k.q.length}. ${ksQ.ok===ksQ.k.q.length?'Luar biasa!':'Baca kisahnya sekali lagi, lalu coba lagi.'}`:'')+(last?'':'<br><button class="btn small green" id="ksNext">Soal berikutnya</button>');
+ const n=$('#ksNext');if(n)n.onclick=()=>{ksQ.i++;ksShow()};
+ if(last)sfx('win');
+});
+
+/* ---------- penyimpanan suara & perekam ---------- */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('kirana',1);r.onupgradeneeded=()=>r.result.createObjectStore('voice');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function vPut(id,b){const db=await idb();return new Promise((res,rej)=>{const tx=db.transaction('voice','readwrite');tx.objectStore('voice').put(b,id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+async function vGet(id){const db=await idb();return new Promise((res,rej)=>{const r=db.transaction('voice').objectStore('voice').get(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function vDel(id){try{const db=await idb();db.transaction('voice','readwrite').objectStore('voice').delete(id)}catch(e){}}
+const RC={mr:null,chunks:[],stream:null,tm:null,t0:0,onMax:null,
+ async start(tick,max){
+  if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error('Browser ini belum mendukung rekam suara.');
+  try{this.stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){throw new Error('Izin mikrofon ditolak. Izinkan mikrofon di pengaturan browser.')}
+  const ty=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg'],mt=ty.find(x=>MediaRecorder.isTypeSupported(x));
+  this.mr=new MediaRecorder(this.stream,mt?{mimeType:mt,audioBitsPerSecond:24000}:{});
+  this.chunks=[];this.mr.ondataavailable=e=>{if(e.data&&e.data.size)this.chunks.push(e.data)};
+  this.mr.start();this.t0=Date.now();
+  this.tm=setInterval(()=>{const s=Math.floor((Date.now()-this.t0)/1000);if(tick)tick(s);if(s>=(max||90)&&this.onMax)this.onMax()},500);
+ },
+ stop(){return new Promise(res=>{
+  clearInterval(this.tm);const mr=this.mr;
+  if(!mr||mr.state==='inactive'){res(null);return}
+  mr.onstop=()=>{if(this.stream)this.stream.getTracks().forEach(t=>t.stop());res(new Blob(this.chunks,{type:mr.mimeType||'audio/webm'}));this.mr=null};
+  mr.stop();
+ })},
+ get active(){return !!this.mr&&this.mr.state==='recording'}
+};
+let recOwner=null;
+const extOf=ty=>/mp4/.test(ty)?'m4a':/ogg/.test(ty)?'ogg':'webm';
+
+/* latihan doa: dengar & rekam */
+document.addEventListener('click',async e=>{
+ const h=e.target.closest('[data-hear]');
+ if(h){
+  const m=h.closest('.acts').querySelector('.pmsg');m.textContent='';
+  const a=new Audio('audio/'+h.dataset.hear+'.mp3');
+  a.onerror=()=>{m.textContent='Audio bacaan belum tersedia.'};
+  a.play().catch(()=>{m.textContent='Audio bacaan belum tersedia.'});return;
+ }
+ const p=e.target.closest('[data-prac]');
+ if(p){
+  const box=p.closest('.acts'),m=box.querySelector('.pmsg'),au=box.querySelector('.pa');
+  if(RC.active&&recOwner===box){
+   const b=await RC.stop();recOwner=null;p.textContent='Rekam Bacaanku';
+   if(b&&b.size){au.src=URL.createObjectURL(b);au.hidden=false;au.play().catch(()=>{});m.textContent='Dengarkan bacaanmu, lalu coba lagi bila perlu.'}
+   return;
+  }
+  if(RC.active){m.textContent='Selesaikan rekaman lain dulu.';return}
+  try{await RC.start(s=>{m.textContent='Merekam '+fmtT(s)},60);recOwner=box;RC.onMax=()=>p.click();p.textContent='Berhenti'}catch(err){m.textContent=err.message}
+ }
+});
+
+/* ---------- pesan orang tua ---------- */
+let pBlob=null,pDur=0;
+const TPL=["Belajar yang rajin ya, Nak. Kami bangga padamu.","Jaga salat dan jaga hati. Jujurlah dalam setiap hal.","Jangan lupa makan dan istirahat. Kami sayang kamu.","Doa kami selalu menyertaimu."];
+$('#pTpl').innerHTML=TPL.map((x,i)=>`<button class="btn small sun" data-tpl="${i}">Contoh ${i+1}</button>`).join('');
+$('#pTpl').addEventListener('click',e=>{const b=e.target.closest('[data-tpl]');if(b)$('#pText').value=TPL[+b.dataset.tpl]});
+$('#pChips').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(b)$('#pFrom').value=b.dataset.pf});
+async function finishP(){
+ const b=await RC.stop();recOwner=null;$('#pRec').textContent='Rekam Ulang';
+ if(!b||!b.size)return;
+ pBlob=b;pDur=Math.floor((Date.now()-RC.t0)/1000);
+ const a=$('#pPrev');a.src=URL.createObjectURL(b);a.hidden=false;$('#pDrop').hidden=false;
+ $('#pOut').textContent='Rekaman siap. Putar untuk mendengarkan, lalu simpan.';
+}
+$('#pRec').onclick=async()=>{
+ if(RC.active&&recOwner==='p'){finishP();return}
+ if(RC.active){$('#pOut').textContent='Selesaikan rekaman lain dulu.';return}
+ try{await RC.start(s=>{$('#pTime').textContent=fmtT(s)},90);recOwner='p';RC.onMax=finishP;$('#pRec').textContent='Berhenti';$('#pOut').textContent='Merekam... bicaralah dengan jelas.'}
+ catch(e){$('#pOut').textContent=e.message}
+};
+$('#pDrop').onclick=()=>{pBlob=null;$('#pPrev').hidden=true;$('#pPrev').removeAttribute('src');$('#pDrop').hidden=true;$('#pTime').textContent='0:00';$('#pRec').textContent='Rekam Suara';$('#pOut').textContent=''};
+$('#pSave').onclick=async()=>{
+ const text=$('#pText').value.trim(),from=$('#pFrom').value.trim()||'Orang tua';
+ if(RC.active&&recOwner==='p'){$('#pOut').textContent='Ketuk Berhenti dulu, baru simpan.';return}
+ if(!text&&!pBlob){$('#pOut').textContent='Tulis pesan atau rekam suara dulu.';return}
+ const m={id:'p'+Date.now(),from,text,t:Date.now(),aud:!!pBlob,dur:pDur,mime:pBlob?pBlob.type:''};
+ if(pBlob){try{await vPut(m.id,pBlob)}catch(e){$('#pOut').textContent='Rekaman tidak bisa disimpan di browser ini.';return}}
+ const l=lsGet('kirana-pesan',[]);l.push(m);
+ if(!lsSet('kirana-pesan',l)){$('#pOut').textContent='Penyimpanan browser penuh.';return}
+ $('#pText').value='';$('#pDrop').click();$('#pOut').textContent='Pesan tersimpan.';
+ renderPesan();scheduleSync();sfx('ok');
+};
+async function renderPesan(){
+ const l=lsGet('kirana-pesan',[]).filter(m=>!m.del).sort((a,b)=>b.t-a.t),box=$('#pList');
+ box.innerHTML=l.length?l.map(m=>`<article class="item" data-pid="${m.id}"><h3>Dari ${esc(m.from||'Orang tua')}</h3><small>${fmt(m.t)}</small>${m.text?`<p>${esc(m.text)}</p>`:''}${m.aud?'<div class="aud"><small>Memuat suara...</small></div>':''}<button class="btn small pink" data-pdel="${m.id}">Hapus</button></article>`).join(''):'<p>Belum ada pesan. Ayah, Ibu, Kakek, atau Nenek bisa menulis atau merekam pesan di atas.</p>';
+ for(const m of l){
+  if(!m.aud)continue;
+  const el=box.querySelector(`[data-pid="${m.id}"] .aud`);if(!el)continue;
+  try{
+   const b=await vGet(m.id);
+   if(b){const u=URL.createObjectURL(b);el.innerHTML=`<audio controls src="${u}"></audio><br><a class="btn small sun" style="text-decoration:none" download="pesan-${m.id}.${extOf(b.type)}" href="${u}">Unduh Suara</a>`}
+   else el.innerHTML='<small>Rekaman suara tersimpan di perangkat lain.</small>';
+  }catch(e){el.innerHTML='<small>Rekaman tidak bisa dibuka di browser ini.</small>'}
+ }
+}
+$('#pList').addEventListener('click',e=>{
+ const d=e.target.closest('[data-pdel]');if(!d)return;
+ if(!confirm('Hapus pesan ini?'))return;
+ const l=lsGet('kirana-pesan',[]),i=l.findIndex(x=>x.id===d.dataset.pdel);
+ if(i>=0){l[i]={id:l[i].id,del:true,t:Date.now()}}
+ lsSet('kirana-pesan',l);vDel(d.dataset.pdel);renderPesan();scheduleSync();
+});
+
+/* ---------- kartu ucapan ---------- */
+const KARTU={
+ ibu:{t:'Selamat Hari Ibu',c:['#ffd1e3','#ffe9a8'],e:'🌷',m:'Terima kasih, Ibu, atas kasih sayang, doa, dan pengorbananmu. Semoga Ibu selalu sehat dan bahagia.'},
+ ayah:{t:'Selamat Hari Ayah',c:['#bfe3ff','#d8f3dc'],e:'🌟',m:'Terima kasih, Ayah, sudah bekerja keras dan menjagaku. Semoga Ayah selalu sehat dan dilindungi Allah.'},
+ terima:{t:'Terima Kasih',c:['#ffe29a','#ffc2d6'],e:'❤️',m:'Terima kasih sudah merawat dan mendidikku dengan sabar. Aku sayang kalian.'},
+ maaf:{t:'Mohon Maaf',c:['#d9c2ff','#bfe3ff'],e:'🤲',m:'Maafkan aku bila sering membuat hatimu sedih. Aku berjanji menjadi anak yang lebih baik.'}
+};
+let kaK='ibu',logoImg=null;
+function wrapT(c,text,w){const out=[];text.split('\n').forEach(par=>{let line='';par.split(' ').forEach(x=>{const tt=line?line+' '+x:x;if(c.measureText(tt).width>w&&line){out.push(line);line=x}else line=tt});out.push(line)});return out}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+async function drawCard(){
+ const cv=$('#kaCv'),c=cv.getContext&&cv.getContext('2d');if(!c)return;
+ const K=KARTU[kaK],W=1080,H=1350;
+ try{await document.fonts.load('800 80px "Baloo 2"')}catch(e){}
+ if(!logoImg){logoImg=new Image();logoImg.src=LOGO;await new Promise(r=>{logoImg.onload=r;logoImg.onerror=r})}
+ const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,K.c[0]);g.addColorStop(1,K.c[1]);c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.fillStyle='rgba(255,255,255,.88)';rr(c,70,70,W-140,H-140,50);c.fill();c.lineWidth=8;c.strokeStyle='#2a2a4a';c.stroke();
+ try{c.drawImage(logoImg,W/2-110,110,220,220)}catch(e){}
+ c.textAlign='center';c.fillStyle='#2a2a4a';
+ c.font='800 92px "Baloo 2",sans-serif';c.fillText(K.t,W/2,440);
+ c.font='120px serif';c.fillText(K.e,W/2,590);
+ c.font='700 52px "Baloo 2",sans-serif';c.fillText('Untuk '+($('#kaTo').value.trim()||'Ayah dan Ibu'),W/2,680);
+ c.font='46px Nunito,sans-serif';
+ wrapT(c,$('#kaMsg').value.trim()||K.m,820).slice(0,8).forEach((l,i)=>c.fillText(l,W/2,770+i*64));
+ c.font='700 48px "Baloo 2",sans-serif';c.fillText('Dari '+($('#kaFrom').value.trim()||'Kirana'),W/2,H-210);
+ c.font='32px Nunito,sans-serif';c.fillStyle='#555';c.fillText('KIRANA Anak yang Berbakti',W/2,H-130);
+}
+function initKartu(){if(!$('#kaFrom').value)$('#kaFrom').value=pname();if(!$('#kaMsg').value)$('#kaMsg').value=KARTU[kaK].m;drawCard()}
+$('#kaT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kaK=b.dataset.k;document.querySelectorAll('#kaT button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#kaMsg').value=KARTU[kaK].m;drawCard()});
+['#kaTo','#kaFrom','#kaMsg'].forEach(s=>$(s).addEventListener('input',drawCard));
+function cardBlob(){return new Promise(r=>$('#kaCv').toBlob(r,'image/png'))}
+$('#kaDl').onclick=async()=>{await drawCard();const b=await cardBlob();if(b){dlBlob(b,'kartu-kirana.png');$('#kaOut').textContent='Gambar diunduh.'}};
+$('#kaShare').onclick=async()=>{
+ await drawCard();const b=await cardBlob();if(!b)return;
+ const f=new File([b],'kartu-kirana.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'Kartu ucapan dari KIRANA Anak yang Berbakti'});return}catch(e){if(e.name==='AbortError')return}}
+ dlBlob(b,'kartu-kirana.png');$('#kaOut').textContent='Gambar diunduh. Kirim lewat WhatsApp dari galeri HP.';
+};
+
+/* ---------- pasang di HP (PWA) ---------- */
+let dip=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
+$('#pwaBtn').onclick=async()=>{
+ if(dip){dip.prompt();try{await dip.userChoice}catch(e){}dip=null;return}
+ $('#pwaMsg').textContent='Di iPhone: ketuk tombol Bagikan, lalu "Tambah ke Layar Utama". Di Android (Chrome): ketuk menu titik tiga, lalu "Instal aplikasi" atau "Tambahkan ke layar utama".';
+};
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(()=>{});
+greet();
 </script>
 </body>
 </html>
