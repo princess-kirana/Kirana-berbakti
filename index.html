@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://princess-kirana.github.io/Kirana-berbakti/logo.png">
 <meta property="og:url" content="https://princess-kirana.github.io/Kirana-berbakti/">
 <meta name="theme-color" content="#2f6fe4">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff7e0;--ink:#2a2a4a;--blue:#2f6fe4;--pink:#ff7aa8;--sun:#ffc93c;--green:#2fb27a;--card:#fff;--line:#2a2a4a}
 @media (prefers-color-scheme:dark){:root{--bg:#1d2140;--ink:#fff4d6;--card:#2a2f5a;--line:#fff4d6}}
@@ -74,6 +74,23 @@ td.r,th.r{text-align:right}
 textarea.nm{resize:vertical}
 details{margin:10px 0}summary{cursor:pointer;font-weight:700}
 #syncMsg,#addMsg{min-height:1.4em;font-weight:700}
+fieldset{border:0;padding:0;margin:8px 0}
+.chk{display:block;padding:6px 0;font-weight:700}.chk input{width:20px;height:20px;margin-right:8px;vertical-align:middle}
+.chips{display:flex;flex-wrap:wrap;margin:4px 0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.tile{min-height:68px;padding:8px;font:700 1.02rem/1.15 "Baloo 2",sans-serif;color:#2a2a4a;border:3px solid var(--line);border-radius:16px;box-shadow:0 4px 0 var(--line);cursor:pointer;background:#ffe29a}
+.tile:nth-child(4n+2){background:#ffc2d6}.tile:nth-child(4n+3){background:#bfe3ff}.tile:nth-child(4n+4){background:#c4f0d6}
+.tile.wa{background:#128C7E;color:#fff}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.item{padding:12px 0;border-bottom:2px dashed rgba(127,127,127,.4)}.item:last-child{border:0}
+.item h3{margin:0}.item small{opacity:.75;display:block}
+.ar{font-family:Amiri,"Scheherazade New","Traditional Arabic",serif;font-size:1.65rem;line-height:2.1;direction:rtl;text-align:right;white-space:pre-line;margin:6px 0}
+.la{font-style:italic;white-space:pre-line;margin:4px 0}
+.prev{white-space:pre-wrap;background:rgba(127,127,127,.15);padding:10px;border-radius:12px;max-height:260px;overflow:auto;font:0.95rem/1.5 Nunito,sans-serif}
+.nbox{margin-top:14px;padding-top:6px;border-top:3px solid var(--line)}
+.ni{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:2px dashed rgba(127,127,127,.4)}
+.ni span{flex:1;white-space:pre-wrap}
+.note-box-hint{opacity:.8}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -89,11 +106,18 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:700}
   <label for="name"><b>Nama pemain</b></label>
   <input class="nm" id="name" maxlength="16" placeholder="Tulis namamu" autocomplete="off">
   <button class="btn" data-go="pick">Main Puzzle</button>
-  <button class="btn sun" data-go="info">Cara Berbakti kepada Orang Tua</button>
-  <button class="btn pink" data-go="tips">Tips Main Game</button>
-  <button class="btn sun" data-go="notes">Catatan Kirana</button>
-  <button class="btn green" data-go="board">Papan Skor</button>
-  <button class="btn wa" data-share>Bagikan lewat WhatsApp</button>
+  <div class="tiles">
+   <button class="tile" data-go="info">Cara Berbakti</button>
+   <button class="tile" data-go="doa">Doa untuk Orang Tua</button>
+   <button class="tile" data-go="wafat">Berbakti pada yang Telah Wafat</button>
+   <button class="tile" data-go="hadis">Hadis tentang Orang Tua</button>
+   <button class="tile" data-go="kirim">Kirim Doa</button>
+   <button class="tile" data-go="notes">Catatan Kirana</button>
+   <button class="tile" data-go="scores">Papan Skor</button>
+   <button class="tile" data-go="tips">Tips Main</button>
+   <button class="tile" data-go="tentang">Tentang &amp; Saran</button>
+   <button class="tile wa" data-share>Bagikan ke WhatsApp</button>
+  </div>
  </div>
  <p class="credit">Game dibuat oleh KIRANA CANTIK</p>
 </section>
@@ -205,7 +229,88 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:700}
  </div>
 </section>
 
-<section id="board" class="screen">
+<section id="doa" class="screen">
+ <div class="card">
+  <h2>Doa untuk Orang Tua</h2>
+  <p>Bacalah setelah salat atau kapan saja. Arti ditulis ringkas dengan bahasa sederhana.</p>
+  <div id="doaList"></div>
+  <button class="btn green" data-go="kirim">Kirim Doa</button>
+  <div class="nbox" data-cat="doa"></div>
+  <button class="btn" data-go="home">Kembali</button>
+ </div>
+</section>
+
+<section id="wafat" class="screen">
+ <div class="card">
+  <h2>Berbakti kepada Orang Tua yang Telah Wafat</h2>
+  <p>Bakti kepada orang tua tidak berhenti saat mereka wafat. Ini hal-hal yang bisa kamu lakukan.</p>
+  <div id="wafatCara"></div>
+  <h3>Doa untuk yang telah wafat</h3>
+  <div id="wafatDoa"></div>
+  <p><small>Untuk hal seperti utang, wasiat, qadha puasa, atau haji atas nama orang tua, tanyakan kepada ustaz atau ulama di sekitarmu.</small></p>
+  <button class="btn green" data-go="kirim">Kirim Doa</button>
+  <div class="nbox" data-cat="wafat"></div>
+  <button class="btn" data-go="home">Kembali</button>
+ </div>
+</section>
+
+<section id="hadis" class="screen">
+ <div class="card">
+  <h2>Hadis tentang Orang Tua</h2>
+  <p><small>Isi hadis ditulis ulang dengan bahasa sendiri secara ringkas, bukan terjemahan resmi. Untuk teks lengkap dan derajatnya, periksa kitab hadis atau tanyakan kepada ustaz.</small></p>
+  <div id="hadisList"></div>
+  <div class="nbox" data-cat="hadis"></div>
+  <button class="btn" data-go="home">Kembali</button>
+ </div>
+</section>
+
+<section id="kirim" class="screen">
+ <div class="card">
+  <h2>Kirim Doa</h2>
+  <p>Pilih doa, lalu kirim lewat WhatsApp kepada orang tua atau keluarga.</p>
+  <label for="kTo"><b>Untuk siapa?</b></label>
+  <input class="nm" id="kTo" maxlength="30" placeholder="Contoh: Ibu">
+  <div class="chips" id="kChips">
+   <button class="btn small" data-to="Ayah">Ayah</button><button class="btn small" data-to="Ibu">Ibu</button><button class="btn small" data-to="Kakek">Kakek</button><button class="btn small" data-to="Nenek">Nenek</button><button class="btn small" data-to="Ayah dan Ibu">Ayah dan Ibu</button>
+  </div>
+  <div class="seg" id="kSt" role="group" aria-label="Keadaan"><button data-v="alive" aria-pressed="true">Masih hidup</button><button data-v="dead" aria-pressed="false">Sudah wafat</button></div>
+  <div class="seg" id="kGd" role="group" aria-label="Jenis kelamin" hidden><button data-v="m" aria-pressed="true">Laki-laki</button><button data-v="f" aria-pressed="false">Perempuan</button></div>
+  <fieldset id="kOpts"><legend><b>Isi doa</b></legend></fieldset>
+  <label for="kMsg"><b>Pesan pribadi (opsional)</b></label>
+  <textarea class="nm" id="kMsg" rows="3" maxlength="300" placeholder="Contoh: Terima kasih sudah merawatku."></textarea>
+  <h3>Pratinjau</h3>
+  <pre class="prev" id="kPrev"></pre>
+  <button class="btn wa" id="kWA">Kirim lewat WhatsApp</button>
+  <button class="btn sun" id="kCopy">Salin Teks</button>
+  <p id="kOut" role="status"></p>
+  <p>Doa yang sudah kamu kirim: <b id="kCnt">0</b></p>
+  <p><small>Para ulama berbeda pendapat tentang sampainya pahala bacaan Al-Fatihah kepada yang telah wafat. Doa yang tulus untuk mereka dianjurkan.</small></p>
+  <div class="nbox" data-cat="kirim"></div>
+  <button class="btn" data-go="home">Kembali</button>
+ </div>
+</section>
+
+<section id="tentang" class="screen">
+ <div class="card">
+  <img class="logo" id="logo2" alt="Logo KIRANA Berbakti">
+  <h2>Tentang Aplikasi</h2>
+  <ul class="list">
+   <li><b>Nama aplikasi:</b> KIRANA Anak yang Berbakti</li>
+   <li><b>Dibuat oleh:</b> KIRANA CANTIK</li>
+   <li><b>Versi:</b> <span id="ver"></span></li>
+   <li><b>WhatsApp:</b> 0856-0498-7866</li>
+  </ul>
+  <h3>Kritik dan Saran</h3>
+  <input class="nm" id="fbName" maxlength="30" placeholder="Namamu (opsional)">
+  <textarea class="nm" id="fbText" rows="5" maxlength="800" placeholder="Tulis kritik atau saranmu di sini..."></textarea>
+  <button class="btn wa" id="fbSend">Kirim lewat WhatsApp</button>
+  <p id="fbOut" role="status"></p>
+  <p><small>WhatsApp akan terbuka dengan pesan yang sudah terisi. Kamu tinggal menekan tombol kirim.</small></p>
+  <button class="btn" data-go="home">Kembali</button>
+ </div>
+</section>
+
+<section id="scores" class="screen">
  <div class="card">
   <h2>Papan Skor</h2>
   <table><thead><tr><th>#</th><th>Nama</th><th>Gambar</th><th class="r">Poin</th></tr></thead><tbody id="bb"></tbody></table>
@@ -250,7 +355,7 @@ CUSTOM=lsGet('kirana-custom',[]);refreshPics();
 [['icon'],['apple-touch-icon']].forEach(([r])=>{const l=document.createElement('link');l.rel=r;l.href=LOGO;document.head.appendChild(l)});
 const $=s=>document.querySelector(s);
 let N=3,cur=0,arr=[],sel=-1,moves=0,t0=0,timer=null,done=false;
-var go=function(id){if(id==='board')renderBoard();if(id==='pick')buildPick();if(id==='home')greet();if(id==='notes')renderNotes();document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('#win').classList.remove('on');clearInterval(timer);window.scrollTo(0,0)};
+var go=function(id){if(id==='scores')renderBoard();if(id==='pick')buildPick();if(id==='home')greet();if(id==='notes')renderNotes();if(NB.indexOf(id)>=0)renderNoteBoxes();document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('#win').classList.remove('on');clearInterval(timer);window.scrollTo(0,0)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 $('#logoImg').src=LOGO;
 const best=()=>{try{return JSON.parse(localStorage.getItem('kirana-best')||'{}')}catch(e){return{}}};
@@ -402,7 +507,7 @@ $('#qnext').onclick=()=>{qi++;if(qi<qs.length)showQ();else endQuiz()};
 function endQuiz(){
  const pts=qc*50;if(rec){rec.pts+=pts;saveRec()}
  const c=$('#quiz .card');
- c.innerHTML=`<div class="stars">${'★'.repeat(Math.max(1,Math.round(qc/qs.length*3)))}</div><h2>Hasil Kuis: ${qc} dari ${qs.length}</h2><p>${qc===qs.length?'Luar biasa! Kamu paham cara berbakti.':qc>=3?'Bagus! Terus praktikkan di rumah.':'Ayo baca lagi Cara Berbakti, lalu coba kuis lagi.'}</p><p>Kamu mendapat tambahan <b>${pts} poin</b>. Total skor babak ini: <b>${rec?rec.pts:pts}</b>.</p><button class="btn wa" data-share>Bagikan ke WhatsApp</button><button class="btn green" data-go="board">Lihat Papan Skor</button><button class="btn sun" data-go="info">Baca Cara Berbakti</button><button class="btn" data-go="pick">Main Puzzle Lagi</button>`;
+ c.innerHTML=`<div class="stars">${'★'.repeat(Math.max(1,Math.round(qc/qs.length*3)))}</div><h2>Hasil Kuis: ${qc} dari ${qs.length}</h2><p>${qc===qs.length?'Luar biasa! Kamu paham cara berbakti.':qc>=3?'Bagus! Terus praktikkan di rumah.':'Ayo baca lagi Cara Berbakti, lalu coba kuis lagi.'}</p><p>Kamu mendapat tambahan <b>${pts} poin</b>. Total skor babak ini: <b>${rec?rec.pts:pts}</b>.</p><button class="btn wa" data-share>Bagikan ke WhatsApp</button><button class="btn green" data-go="scores">Lihat Papan Skor</button><button class="btn sun" data-go="info">Baca Cara Berbakti</button><button class="btn" data-go="pick">Main Puzzle Lagi</button>`;
  sfx('win');
  quizReset=true;
 }
@@ -460,7 +565,7 @@ function NS(){return lsGet('kirana-notes',[])}
 function fmt(t){return new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}
 function renderNotes(){
  const l=NS().filter(n=>!n.del).sort((a,b)=>b.t-a.t);
- $('#nlist').innerHTML=l.length?l.map(n=>`<button class="note" data-n="${n.id}"><b>${esc(n.title||'Tanpa judul')}</b><small>${fmt(n.t)}</small><span>${esc((n.body||'').slice(0,80))}</span></button>`).join(''):'<p>Belum ada catatan. Tulis kebaikan yang sudah kamu lakukan untuk orang tua hari ini.</p>';
+ $('#nlist').innerHTML=l.length?l.map(n=>`<button class="note" data-n="${n.id}"><b>${esc(n.title||'Tanpa judul')}</b><small>${n.cat&&CATL[n.cat]?CATL[n.cat]+' · ':''}${fmt(n.t)}</small><span>${esc((n.body||'').slice(0,80))}</span></button>`).join(''):'<p>Belum ada catatan. Tulis kebaikan yang sudah kamu lakukan untuk orang tua hari ini.</p>';
  $('#ghRepo').value=gh().repo;
  if(!$('#syncMsg').textContent){const ls=lsGet('kirana-lastsync',0);$('#syncMsg').textContent=ls?'Terakhir sinkron: '+new Date(ls).toLocaleString('id-ID'):'Belum pernah sinkron.'}
 }
@@ -469,7 +574,7 @@ $('#nlist').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if
 $('#nnew').onclick=()=>openNote('n'+Date.now());
 $('#ncancel').onclick=()=>{$('#ned').hidden=true};
 $('#nsave').onclick=()=>{
- const l=NS(),i=l.findIndex(x=>x.id===nid),n={id:nid,title:$('#nt').value.trim(),body:$('#nb').value,t:Date.now()};
+ const l=NS(),i=l.findIndex(x=>x.id===nid),n={id:nid,title:$('#nt').value.trim(),body:$('#nb').value,t:Date.now(),cat:(l[i]||{}).cat};
  if(!n.title&&!n.body.trim()){$('#ned').hidden=true;return}
  if(i>=0)l[i]=n;else l.push(n);
  if(!lsSet('kirana-notes',l)){$('#syncMsg').textContent='Penyimpanan browser penuh. Catatan belum tersimpan.';return}
@@ -501,7 +606,7 @@ function apply(m){
  lsSet('kirana-notes',m.notes);lsSet('kirana-board',m.board);
  CUSTOM=m.custom;lsSet('kirana-custom',CUSTOM);refreshPics();
  if(!nm.value.trim()&&m.name)nm.value=m.name;
- buildPick();if($('#notes').classList.contains('on'))renderNotes();
+ buildPick();renderNoteBoxes();if($('#notes').classList.contains('on'))renderNotes();
 }
 function herr(s){return s===401?'Token salah atau kedaluwarsa. Buat token baru.':(s===403||s===404)?'Token tidak punya izin ke repository ini, atau nama repository salah.':(s===409||s===422)?'Terjadi bentrok data. Ketuk Sinkronkan lagi.':'GitHub menjawab dengan kode '+s+'.'}
 async function sync(manual){
@@ -542,6 +647,175 @@ $('#ghSave').onclick=()=>{
 $('#ghOut').onclick=()=>{const g=gh();lsSet('kirana-gh',{repo:g.repo,token:''});$('#ghTok').value='';smsg('Token dihapus dari browser ini.')};
 buildPick();
 if(gh().token)setTimeout(()=>sync(false),1500);
+
+/* ================= konten islami, kirim doa, tentang ================= */
+var NB=['doa','wafat','hadis','kirim'];
+const CATL={doa:'Doa',wafat:'Berbakti pada yang wafat',hadis:'Hadis',kirim:'Kirim doa'};
+const VER='1.1.0';
+const WA_NO='6285604987866';
+
+const DOA=[
+{id:'ampun',t:'Doa Mohon Ampun dan Rahmat untuk Orang Tua',s:'Doa yang lazim dibaca, berdasarkan QS. Nuh: 28 dan QS. Al-Isra: 24',
+ ar:'رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ وَارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا',
+ la:"Rabbighfir lii wa li-waalidayya warham-humaa kamaa rabbayaanii shaghiiraa.",
+ arti:"Ya Tuhanku, ampunilah aku dan kedua orang tuaku, dan sayangilah mereka sebagaimana mereka menyayangi dan mendidikku waktu kecil."},
+{id:'isra',t:'Doa Sayang untuk Orang Tua',s:'QS. Al-Isra: 24',
+ ar:'رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا',
+ la:"Rabbir-ham-humaa kamaa rabbayaanii shaghiiraa.",
+ arti:"Ya Tuhanku, sayangilah keduanya sebagaimana mereka mendidik dan merawatku di waktu kecil."},
+{id:'ibrahim',t:'Doa Nabi Ibrahim',s:'QS. Ibrahim: 41',
+ ar:'رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ',
+ la:"Rabbanaghfir lii wa li-waalidayya wa lil-mu'miniina yauma yaquumul-hisaab.",
+ arti:"Ya Tuhan kami, ampunilah aku, kedua orang tuaku, dan semua orang beriman pada hari perhitungan amal."},
+{id:'ahqaf',t:'Doa Syukur atas Nikmat untuk Anak dan Orang Tua',s:'QS. Al-Ahqaf: 15',
+ ar:'رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ وَعَلَىٰ وَالِدَيَّ وَأَنْ أَعْمَلَ صَالِحًا تَرْضَاهُ وَأَصْلِحْ لِي فِي ذُرِّيَّتِي إِنِّي تُبْتُ إِلَيْكَ وَإِنِّي مِنَ الْمُسْلِمِينَ',
+ la:"Rabbi awzi'nii an asykura ni'matakal-latii an'amta 'alayya wa 'alaa waalidayya wa an a'mala shaalihan tardhaahu wa ashlih lii fii dzurriyyatii, innii tubtu ilaika wa innii minal-muslimiin.",
+ arti:"Ya Tuhanku, ilhamkan aku untuk mensyukuri nikmat-Mu yang Engkau berikan kepadaku dan kepada kedua orang tuaku, agar aku beramal saleh yang Engkau ridai. Perbaikilah keturunanku. Aku bertobat kepada-Mu dan aku termasuk orang yang berserah diri."},
+{id:'nuh',t:'Doa Nabi Nuh',s:'QS. Nuh: 28 (bagian awal)',
+ ar:'رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ وَلِمَنْ دَخَلَ بَيْتِيَ مُؤْمِنًا وَلِلْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ',
+ la:"Rabbighfir lii wa li-waalidayya wa liman dakhala baitiya mu'minan wa lil-mu'miniina wal-mu'minaat.",
+ arti:"Ya Tuhanku, ampunilah aku, kedua orang tuaku, orang yang masuk ke rumahku dengan beriman, dan semua mukmin laki-laki dan perempuan."},
+{id:'sapu',t:'Doa Kebaikan Dunia dan Akhirat',s:'QS. Al-Baqarah: 201',
+ ar:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
+ la:"Rabbanaa aatinaa fid-dunyaa hasanah, wa fil-aakhirati hasanah, wa qinaa 'adzaaban-naar.",
+ arti:"Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan lindungilah kami dari azab neraka. Doa ini baik dibaca untuk keluarga, termasuk orang tua."},
+{id:'jm',t:'Doa untuk Orang Tua Laki-laki yang Telah Wafat',s:'Doa salat jenazah, riwayat Muslim',dead:true,
+ ar:'اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ وَعَافِهِ وَاعْفُ عَنْهُ وَأَكْرِمْ نُزُلَهُ وَوَسِّعْ مُدْخَلَهُ',
+ la:"Allaahummaghfir lahu warham-hu wa 'aafihi wa'fu 'anhu wa akrim nuzulahu wa wassi' mudkhalahu.",
+ arti:"Ya Allah, ampunilah dia, rahmatilah dia, selamatkanlah dia, maafkanlah dia, muliakanlah tempat singgahnya, dan luaskanlah tempat masuknya (kuburnya)."},
+{id:'jf',t:'Doa untuk Orang Tua Perempuan yang Telah Wafat',s:'Doa salat jenazah, riwayat Muslim',dead:true,
+ ar:'اللَّهُمَّ اغْفِرْ لَهَا وَارْحَمْهَا وَعَافِهَا وَاعْفُ عَنْهَا وَأَكْرِمْ نُزُلَهَا وَوَسِّعْ مُدْخَلَهَا',
+ la:"Allaahummaghfir lahaa warham-haa wa 'aafihaa wa'fu 'anhaa wa akrim nuzulahaa wa wassi' mudkhalahaa.",
+ arti:"Ya Allah, ampunilah dia, rahmatilah dia, selamatkanlah dia, maafkanlah dia, muliakanlah tempat singgahnya, dan luaskanlah tempat masuknya (kuburnya)."},
+{id:'fatihah',t:'Surat Al-Fatihah',s:'QS. Al-Fatihah: 1-7',
+ ar:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ\nالرَّحْمَٰنِ الرَّحِيمِ\nمَالِكِ يَوْمِ الدِّينِ\nإِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ\nاهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ\nصِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ',
+ la:"Bismillaahir-rahmaanir-rahiim.\nAlhamdu lillaahi rabbil-'aalamiin.\nAr-rahmaanir-rahiim.\nMaaliki yaumid-diin.\nIyyaaka na'budu wa iyyaaka nasta'iin.\nIhdinash-shiraathal-mustaqiim.\nShiraathal-ladziina an'amta 'alaihim ghairil-maghdhuubi 'alaihim wa ladh-dhaalliin.",
+ arti:"Dengan nama Allah Yang Maha Pengasih, Maha Penyayang. Segala puji bagi Allah, Tuhan semesta alam. Maha Pengasih, Maha Penyayang. Penguasa hari pembalasan. Hanya kepada-Mu kami menyembah dan hanya kepada-Mu kami memohon pertolongan. Tunjukkanlah kami jalan yang lurus, yaitu jalan orang-orang yang Engkau beri nikmat, bukan jalan mereka yang dimurkai dan bukan jalan mereka yang sesat."}
+];
+const HADIS=[
+{t:'Rida Allah bergantung pada rida orang tua',r:'HR. Tirmidzi',
+ b:'Rasulullah ﷺ bersabda bahwa rida Allah ada pada rida orang tua, dan murka Allah ada pada murka orang tua.',
+ p:'Membuat orang tua rida adalah jalan menuju rida Allah.'},
+{t:'Ibu didahulukan',r:'HR. Bukhari dan Muslim',
+ b:'Seorang lelaki bertanya siapa yang paling berhak ia perlakukan dengan baik. Nabi ﷺ menjawab: ibumu, disebut tiga kali, kemudian ayahmu, lalu kerabat yang lebih dekat berikutnya.',
+ p:'Hormati kedua orang tua, dan beri perhatian istimewa kepada ibu yang mengandung, melahirkan, dan menyusui.'},
+{t:'Amal yang paling dicintai Allah',r:'HR. Bukhari dan Muslim, dari Ibnu Mas\'ud',
+ b:'Ketika ditanya amal apa yang paling dicintai Allah, Nabi ﷺ menyebut salat pada waktunya, berbakti kepada orang tua, lalu berjihad di jalan Allah.',
+ p:'Berbakti kepada orang tua letaknya tinggi, tepat setelah salat tepat waktu.'},
+{t:'Berbaktilah, itu jihadmu',r:'HR. Bukhari dan Muslim',
+ b:'Seorang lelaki meminta izin ikut berjihad. Nabi ﷺ bertanya apakah kedua orang tuanya masih hidup. Ia menjawab ya, maka Nabi bersabda agar ia berjihad (bersungguh-sungguh) dalam berbakti kepada keduanya.',
+ p:'Merawat dan menyenangkan orang tua adalah perjuangan yang mulia.'},
+{t:'Rugilah yang menemui orang tua lanjut usia',r:'HR. Muslim',
+ b:'Nabi ﷺ menyebut sangat merugi orang yang mendapati kedua orang tuanya, atau salah satunya, berusia lanjut, tetapi ia tidak masuk surga karena tidak berbakti kepada mereka.',
+ p:'Saat orang tua menua, itulah kesempatan emas untuk meraih pahala dengan merawat mereka.'},
+{t:'Durhaka termasuk dosa besar',r:'HR. Bukhari dan Muslim',
+ b:'Nabi ﷺ menyebut di antara dosa-dosa besar yang paling besar adalah menyekutukan Allah, durhaka kepada orang tua, dan berkata atau bersaksi dusta.',
+ p:'Jangan membentak, membohongi, atau menyakiti hati orang tua.'},
+{t:'Doa orang tua dikabulkan',r:'HR. Tirmidzi dan Abu Dawud',
+ b:'Nabi ﷺ menyebut tiga doa yang dikabulkan tanpa keraguan: doa orang yang terzalimi, doa musafir, dan doa orang tua untuk anaknya.',
+ p:'Jaga sikapmu agar orang tua selalu mendoakan kebaikan untukmu.'},
+{t:'Anak saleh yang mendoakan',r:'HR. Muslim',
+ b:'Apabila manusia meninggal, terputuslah amalnya kecuali tiga hal: sedekah jariyah, ilmu yang bermanfaat, dan anak saleh yang mendoakannya.',
+ p:'Jadilah anak saleh yang terus mendoakan orang tua, bahkan setelah mereka tiada. Lihat juga menu Berbakti pada yang Telah Wafat.'}
+];
+const CARA_WAFAT=[
+{t:'Doakan dan mohonkan ampun',b:'Doakan mereka setiap hari, terutama setelah salat. Anak saleh yang mendoakan orang tua termasuk amal yang pahalanya tidak terputus.',r:'HR. Muslim'},
+{t:'Bersedekah atas nama mereka',b:'Seorang sahabat bertanya apakah ibunya yang telah wafat mendapat pahala bila ia bersedekah atas namanya. Nabi ﷺ menjawab ya. Sedekah jariyah seperti membantu masjid, wakaf, atau sumur air juga baik.',r:'HR. Bukhari'},
+{t:'Tunaikan janji dan wasiat yang baik',b:'Penuhi janji dan wasiat orang tua yang baik, serta bantu melunasi utang mereka, dengan bimbingan keluarga dan ustaz.',r:'HR. Abu Dawud*'},
+{t:'Sambung silaturahmi',b:'Tetap berhubungan baik dengan keluarga yang dekat dengan orang tuamu, dan muliakan teman-teman mereka.',r:'HR. Muslim dan Abu Dawud*'},
+{t:'Jadi anak yang saleh',b:'Jaga salat, jujur, rajin belajar, dan berakhlak baik. Itu kebanggaan dan kebaikan yang terus mengalir bagi orang tua.',r:'HR. Muslim'},
+{t:'Ziarah kubur dengan adab',b:'Datang dengan tenang, ucapkan salam, doakan, dan ingat akhirat. Hindari meratap berlebihan.',r:'HR. Muslim'}
+];
+function doaCard(d){return `<article class="item"><h3>${d.t}</h3><small>${d.s}</small><p class="ar" lang="ar" dir="rtl">${d.ar}</p><p class="la">${d.la}</p><p>${d.arti}</p></article>`}
+$('#doaList').innerHTML=DOA.filter(d=>!d.dead&&d.id!=='fatihah').map(doaCard).join('')+doaCard(DOA.find(d=>d.id==='fatihah'));
+$('#wafatDoa').innerHTML=DOA.filter(d=>d.dead).map(doaCard).join('')+doaCard(DOA.find(d=>d.id==='fatihah'));
+$('#wafatCara').innerHTML=CARA_WAFAT.map(c=>`<article class="item"><h3>${c.t}</h3><small>${c.r}</small><p>${c.b}</p></article>`).join('')+'<p><small>*Hadis Abu Dawud tentang berbakti setelah orang tua wafat dinilai berbeda oleh para ulama; sebagian menilainya dhaif. Maknanya didukung oleh hadis sahih riwayat Muslim di atas.</small></p>';
+$('#hadisList').innerHTML=HADIS.map(h=>`<article class="item"><h3>${h.t}</h3><small>${h.r}</small><p>${h.b}</p><p><b>Pelajaran:</b> ${h.p}</p></article>`).join('');
+
+/* ---------- kotak catatan per topik ---------- */
+document.querySelectorAll('.nbox').forEach(b=>{
+ const l=CATL[b.dataset.cat];
+ b.innerHTML=`<h3>Catatanku tentang ${l.toLowerCase()}</h3><textarea class="nm" rows="3" maxlength="600" aria-label="Catatan ${l}" placeholder="Tulis catatan atau pengalamanmu..."></textarea><button class="btn small green" data-nsv>Simpan Catatan</button><div class="nl"></div>`;
+});
+function renderNoteBoxes(){
+ const all=lsGet('kirana-notes',[]).filter(n=>!n.del);
+ document.querySelectorAll('.nbox').forEach(b=>{
+  const l=all.filter(n=>n.cat===b.dataset.cat).sort((a,c)=>c.t-a.t);
+  b.querySelector('.nl').innerHTML=l.map(n=>`<div class="ni"><span>${esc(n.body||'')}<small style="display:block;opacity:.7">${fmt(n.t)}</small></span><button class="btn small pink" data-ndl="${n.id}">Hapus</button></div>`).join('');
+ });
+}
+document.addEventListener('click',e=>{
+ const sv=e.target.closest('[data-nsv]');
+ if(sv){
+  const b=sv.closest('.nbox'),ta=b.querySelector('textarea'),body=ta.value.trim();if(!body)return;
+  const l=lsGet('kirana-notes',[]);
+  l.push({id:'n'+Date.now(),title:'Catatan '+CATL[b.dataset.cat],body,cat:b.dataset.cat,t:Date.now()});
+  if(!lsSet('kirana-notes',l)){alert('Penyimpanan browser penuh.');return}
+  ta.value='';renderNoteBoxes();scheduleSync();sfx('ok');return;
+ }
+ const dl=e.target.closest('[data-ndl]');
+ if(dl){
+  if(!confirm('Hapus catatan ini?'))return;
+  const l=lsGet('kirana-notes',[]),i=l.findIndex(x=>x.id===dl.dataset.ndl);
+  if(i>=0)l[i]={id:l[i].id,del:true,t:Date.now()};
+  lsSet('kirana-notes',l);renderNoteBoxes();scheduleSync();
+ }
+});
+renderNoteBoxes();
+
+/* ---------- kirim doa ---------- */
+let kDead=false,kMale=true;
+const KOPT=[['ampun','Doa mohon ampun dan rahmat',true],['ibrahim','Doa Nabi Ibrahim',true],['ahqaf','Doa syukur (Al-Ahqaf: 15)',false],['sapu','Doa kebaikan dunia dan akhirat',false],['jenazah','Doa untuk yang telah wafat',true,'dead'],['fatihah','Al-Fatihah',true],['latin','Sertakan tulisan latin dan arti',true]];
+function renderKOpts(){
+ const old={};document.querySelectorAll('#kOpts input').forEach(i=>old[i.value]=i.checked);
+ $('#kOpts').innerHTML='<legend><b>Isi doa</b></legend>'+KOPT.filter(o=>!o[3]||kDead).map(o=>`<label class="chk"><input type="checkbox" value="${o[0]}" ${(o[0] in old?old[o[0]]:o[2])?'checked':''}> ${o[1]}</label>`).join('');
+ kPrev();
+}
+function kText(){
+ const me=pname(),to=$('#kTo').value.trim()||'Ayah dan Ibu',on=[...document.querySelectorAll('#kOpts input:checked')].map(i=>i.value),lat=on.includes('latin');
+ const L=[];
+ if(kDead){L.push(`Doa untuk ${to} ${kMale?'(almarhum)':'(almarhumah)'}, dari ${me}.`)}
+ else{L.push(`Assalamu'alaikum ${to},`,`dari ${me}, dengan penuh sayang.`)}
+ const m=$('#kMsg').value.trim();if(m)L.push('',m);
+ on.forEach(id=>{
+  if(id==='latin')return;
+  const d=id==='jenazah'?DOA.find(x=>x.id===(kMale?'jm':'jf')):DOA.find(x=>x.id===id);
+  L.push('',`*${id==='fatihah'?'Al-Fatihah untuk '+to:d.t}*`,d.ar);
+  if(lat)L.push('',d.la,'',`_${d.arti}_`);
+ });
+ L.push('',kDead?'Allaahumma aamiin. Semoga Allah melapangkan kuburnya dan merahmatinya.':"Aamiin ya Rabbal 'aalamiin. Terima kasih sudah merawat dan mendidikku.");
+ return L.join('\n');
+}
+function kPrev(){$('#kPrev').textContent=kText();$('#kCnt').textContent=lsGet('kirana-doacnt',0)}
+$('#kChips').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b){$('#kTo').value=b.dataset.to;kPrev()}});
+['#kTo','#kMsg'].forEach(s=>$(s).addEventListener('input',kPrev));
+$('#kOpts').addEventListener('change',kPrev);
+$('#kSt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kDead=b.dataset.v==='dead';document.querySelectorAll('#kSt button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#kGd').hidden=!kDead;
+ document.querySelectorAll('#kOpts input').forEach(i=>{if(i.value==='jenazah')i.checked=kDead});renderKOpts();
+ if(kDead){const c=[...document.querySelectorAll('#kOpts input')].find(i=>i.value==='jenazah');if(c)c.checked=true;kPrev()}});
+$('#kGd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kMale=b.dataset.v==='m';document.querySelectorAll('#kGd button').forEach(x=>x.setAttribute('aria-pressed',x===b));kPrev()});
+$('#kWA').onclick=()=>{
+ lsSet('kirana-doacnt',lsGet('kirana-doacnt',0)+1);kPrev();sfx('ok');
+ window.open('https://wa.me/?text='+encodeURIComponent(kText()),'_blank','noopener');
+};
+$('#kCopy').onclick=async()=>{
+ const txt=kText();
+ try{await navigator.clipboard.writeText(txt);$('#kOut').textContent='Teks doa sudah disalin.'}
+ catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');$('#kOut').textContent='Teks doa sudah disalin.'}catch(x){$('#kOut').textContent='Tidak bisa menyalin. Tekan lama pada pratinjau lalu pilih Salin.'}ta.remove()}
+};
+renderKOpts();
+
+/* ---------- tentang & saran ---------- */
+$('#ver').textContent=VER+' (Desember 2026)';
+$('#logo2').src=LOGO;
+$('#fbSend').onclick=()=>{
+ const tx=$('#fbText').value.trim();
+ if(!tx){$('#fbOut').textContent='Tulis dulu kritik atau sarannya.';return}
+ const nmx=$('#fbName').value.trim()||pname();
+ const msg=`Kritik dan saran untuk KIRANA Anak yang Berbakti (versi ${VER})\nDari: ${nmx}\n\n${tx}`;
+ $('#fbOut').textContent='Membuka WhatsApp...';
+ window.open(`https://wa.me/${WA_NO}?text=${encodeURIComponent(msg)}`,'_blank','noopener');
+};
 </script>
 </body>
 </html>
