@@ -102,6 +102,27 @@ h3{margin:14px 0 4px}
 canvas{max-width:100%}
 select.nm{appearance:auto}
 .tile:last-child:nth-child(odd){grid-column:1/-1}
+#tray{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;min-height:60px;touch-action:none}
+.tp{aspect-ratio:1199/1312;background-repeat:no-repeat;border:2px solid var(--line);border-radius:6px;cursor:grab;touch-action:none;box-shadow:0 2px 0 var(--line)}
+.sl{position:absolute;box-sizing:border-box;border:1px dashed rgba(255,255,255,.7);opacity:.25;pointer-events:none}
+.pc{transition:left .14s,top .14s,transform .2s,filter .35s}
+.pc.dk{filter:brightness(.18) blur(3px) grayscale(1)}.pc.dk.sel{filter:brightness(.5) blur(2px)}
+.pc.lk{box-shadow:inset 0 0 0 3px rgba(47,178,122,.9)}
+.tile small{display:block;font:400 .74rem/1.2 Nunito,sans-serif;opacity:.85;margin-top:2px}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mc{aspect-ratio:3/4;border:3px solid var(--line);border-radius:12px;background:var(--sun);color:#2a2a4a;padding:2px;overflow:hidden;cursor:pointer;font:800 1.6rem "Baloo 2",sans-serif}
+.mc .front{display:none;width:100%;height:100%;align-items:center;justify-content:center;text-align:center;font:700 .8rem/1.15 Nunito,sans-serif}
+.mc .front img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.mc.open .front,.mc.ok .front{display:flex}.mc.open .back,.mc.ok .back{display:none}.mc.ok{background:#b8f0d3}
+.gimg img{width:100%;max-height:300px;object-fit:cover;border:3px solid var(--line);border-radius:14px;transition:filter .2s}
+.dframes{display:flex;gap:8px}
+.df{position:relative;flex:1;aspect-ratio:1199/1312;background-size:cover;background-position:center;border:3px solid var(--line);border-radius:10px;cursor:crosshair;overflow:hidden}
+.df .st{position:absolute;transform:translate(-50%,-50%);font-size:clamp(14px,4.8vw,26px);pointer-events:none}
+.df .ring{position:absolute;width:20%;aspect-ratio:1;border:3px solid var(--green);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.letters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0;min-height:54px}
+.lt{min-width:46px;height:50px;font:800 1.5rem "Baloo 2",sans-serif;border:3px solid var(--line);border-radius:12px;background:var(--sun);color:#2a2a4a;cursor:pointer}
+.lt.used{opacity:.25}.ans .lt{background:var(--card);color:var(--ink)}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -116,7 +137,7 @@ select.nm{appearance:auto}
   <p>Susun pecahan gambar sampai utuh, lalu temukan cara membahagiakan Ayah, Ibu, Kakek, dan Nenek.</p>
   <label for="name"><b>Nama pemain</b></label>
   <input class="nm" id="name" maxlength="16" placeholder="Tulis namamu" autocomplete="off">
-  <button class="btn" data-go="pick">Main Puzzle</button>
+  <button class="btn" data-go="modes">Main Game</button>
   <div class="fb" id="remBanner" hidden></div>
   <h3>Belajar</h3>
   <div class="tiles">
@@ -184,7 +205,7 @@ select.nm{appearance:auto}
 
 <section id="pick" class="screen">
  <div class="card">
-  <h2>Pilih Gambar &amp; Tingkat</h2>
+  <h2 id="pickTtl">Pilih Gambar &amp; Tingkat</h2>
   <div class="seg" id="seg" role="group" aria-label="Tingkat kesulitan">
    <button data-n="3" aria-pressed="true">Mudah<br><small>9 petak</small></button>
    <button data-n="4" aria-pressed="false">Sedang<br><small>16 petak</small></button>
@@ -195,18 +216,20 @@ select.nm{appearance:auto}
   <input type="file" id="file" accept="image/*" hidden>
   <p id="addMsg" role="status"></p>
   <div id="mine"></div>
-  <button class="btn pink" data-go="home">Kembali</button>
+  <button class="btn pink" data-go="modes">Kembali</button>
  </div>
 </section>
 
 <section id="play" class="screen">
  <div class="bar"><span id="ttl"></span><span id="mv">Langkah: 0</span><span id="tm">0:00</span></div>
  <div id="board" aria-label="Papan puzzle geser"><div id="slot"></div><div id="hint"></div></div>
- <p style="text-align:center;margin:6px 0"><small>Geser kepingan ke ruang kosong di pojok kiri bawah.</small></p>
+ <p style="text-align:center;margin:6px 0"><small id="howto">Geser kepingan ke ruang kosong di pojok kiri bawah.</small></p>
+ <div id="tray" hidden></div>
  <div style="text-align:center;margin-top:10px">
   <button class="btn small sun" id="peek">Intip Gambar</button>
   <button class="btn small green" id="reshuffle">Acak Ulang</button>
   <button class="btn small pink" data-go="pick">Ganti Gambar</button>
+  <button class="btn small" data-go="modes">Menu Game</button>
  </div>
 </section>
 
@@ -337,6 +360,48 @@ select.nm{appearance:auto}
  </div>
 </section>
 
+<section id="modes" class="screen">
+ <div class="card">
+  <h2>Pilih Mode Game</h2>
+  <h3>Puzzle Gambar</h3>
+  <div class="tiles">
+   <button class="tile" data-mode="geser">Geser<small>Geser ke ruang kosong</small></button>
+   <button class="tile" data-mode="tukar">Tukar<small>Tukar dua kepingan</small></button>
+   <button class="tile" data-mode="seret">Seret ke Bingkai<small>Seret dari bawah</small></button>
+   <button class="tile" data-mode="putar">Putar<small>Putar sampai tegak</small></button>
+   <button class="tile" data-mode="gelap">Gelap<small>Kepingan benar terbuka</small></button>
+  </div>
+  <h3>Memori dan Kuis</h3>
+  <div class="tiles">
+   <button class="tile" data-g="memori">Pasangkan Kartu<small>Gambar dan nama</small></button>
+   <button class="tile" data-g="tebak">Tebak Gambar<small>Dari buram ke jelas</small></button>
+   <button class="tile" data-g="beda">Cari Beda<small>Temukan 5 tambahan</small></button>
+   <button class="tile" data-g="benar">Benar atau Salah<small>Sikap baik atau buruk</small></button>
+  </div>
+  <h3>Aksi dan Cerita</h3>
+  <div class="tiles">
+   <button class="tile" data-g="tangkap">Tangkap Kebaikan<small>Geser keranjang</small></button>
+   <button class="tile" data-g="cerita">Jalan Cerita<small>Pilih tindakanmu</small></button>
+   <button class="tile" data-g="kata">Susun Kata<small>Acak huruf</small></button>
+   <button class="tile" data-g="urut">Urutkan Kegiatan<small>Susun urutan</small></button>
+  </div>
+  <h3>Bersama</h3>
+  <div class="tiles">
+   <button class="tile" data-g="keluarga">Tantangan Keluarga<small>Anak lawan orang tua</small></button>
+   <button class="tile" data-g="harian">Tantangan Harian<small>Satu puzzle tiap hari</small></button>
+  </div>
+  <button class="btn" data-go="home">Kembali</button>
+ </div>
+</section>
+
+<section id="game" class="screen">
+ <div class="card">
+  <div class="bar"><span id="gTitle"></span><span id="gInfo"></span></div>
+  <div id="gBox"></div>
+  <button class="btn pink" data-go="modes">Menu Game</button>
+ </div>
+</section>
+
 <section id="kisah" class="screen">
  <div class="card">
   <h2>Kisah Teladan</h2>
@@ -441,7 +506,7 @@ select.nm{appearance:auto}
   <button class="btn wa" data-share>Bagikan Skor ke WhatsApp</button>
   <button class="btn green" id="quizBtn">Lanjut Kuis Berbakti</button>
   <button class="btn" id="again">Main Lagi</button>
-  <button class="btn sun" data-go="pick">Pilih Gambar Lain</button>
+  <button class="btn sun" data-go="modes">Menu Game</button>
  </div>
 </div>
 
@@ -466,24 +531,24 @@ CUSTOM=lsGet('kirana-custom',[]);refreshPics();
 [['icon']].forEach(([r])=>{const l=document.createElement('link');l.rel=r;l.href=LOGO;document.head.appendChild(l)});
 const $=s=>document.querySelector(s);
 let N=3,cur=0,arr=[],sel=-1,moves=0,t0=0,timer=null,done=false;
-var go=function(id){if(id==='scores')renderBoard();if(id==='pick')buildPick();if(id==='home')greet();if(id==='notes')renderNotes();if(NB.indexOf(id)>=0)renderNoteBoxes();if(id==='amalan')renderAmalan();if(id==='pesan')renderPesan();if(id==='kartu')initKartu();if(id==='kisah')ksList();document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('#win').classList.remove('on');clearInterval(timer);window.scrollTo(0,0)};
+var go=function(id){stopGame();if(id==='scores')renderBoard();if(id==='pick')buildPick();if(id==='home')greet();if(id==='notes')renderNotes();if(NB.indexOf(id)>=0)renderNoteBoxes();if(id==='amalan')renderAmalan();if(id==='pesan')renderPesan();if(id==='kartu')initKartu();if(id==='kisah')ksList();document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('#win').classList.remove('on');clearInterval(timer);window.scrollTo(0,0)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 $('#logoImg').src=LOGO;
 const best=()=>{try{return JSON.parse(localStorage.getItem('kirana-best')||'{}')}catch(e){return{}}};
 function buildPick(){
- const b=best();
- $('#pickGrid').innerHTML=PICS.map((p,i)=>{const r=b[(PICS[i].id||i)+'-'+N];return `<button class="pick" data-i="${i}"><img src="${p.src}" alt=""><span>${p.name}</span><span class="best">${r?'Terbaik: '+r.moves+' langkah':'Belum dimainkan'}</span></button>`}).join('');renderMine();
+ const b=best();try{$('#pickTtl').textContent='Mode '+MODES_NAME[MODE]+': pilih gambar dan tingkat'}catch(e){}
+ $('#pickGrid').innerHTML=PICS.map((p,i)=>{const r=b[(PICS[i].id||i)+'-'+N+(MODE==='geser'?'':'-'+MODE)];return `<button class="pick" data-i="${i}"><img src="${p.src}" alt=""><span>${p.name}</span><span class="best">${r?'Terbaik: '+r.moves+' langkah':'Belum dimainkan'}</span></button>`}).join('');renderMine();
 }
 buildPick();
 $('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;N=+b.dataset.n;document.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));buildPick()});
-$('#pickGrid').addEventListener('click',e=>{const b=e.target.closest('.pick');if(b)start(+b.dataset.i)});
+$('#pickGrid').addEventListener('click',e=>{const b=e.target.closest('.pick');if(b){CTX=null;rng=Math.random;start(+b.dataset.i)}});
 function Bh(){return(N-1)*N}
 function nbrs(c){const r=Math.floor(c/N),k=c%N,a=[];if(r>0)a.push(c-N);if(r<N-1)a.push(c+N);if(k>0)a.push(c-1);if(k<N-1)a.push(c+1);return a}
 function solved(){return arr.every((v,i)=>i===Bh()?v===-1:v===i)}
 function shuffle(){
  arr=[...Array(N*N).keys()];let b=Bh();arr[b]=-1;let last=-1;
  for(let i=0;i<N*N*8||solved();i++){
-  const o=nbrs(b).filter(x=>x!==last),m=o[Math.floor(Math.random()*o.length)];
+  const o=nbrs(b).filter(x=>x!==last),m=o[Math.floor(RR()*o.length)];
   arr[b]=arr[m];arr[m]=-1;last=b;b=m;
  }
 }
@@ -499,7 +564,7 @@ function slide(p){
  let c=arr.indexOf(-1);while(c!==p){arr[c]=arr[c-s];c-=s}
  arr[p]=-1;return true;
 }
-function start(i){
+function startGeser(i){
  cur=i;shuffle();moves=0;done=false;
  $('#ttl').textContent=PICS[i].name;
  const bd=$('#board'),sz=100/N;
@@ -530,7 +595,7 @@ function finish(){
 let drag=null;
 (function(){
  const bd=$('#board');bd.tabIndex=0;
- bd.addEventListener('pointerdown',e=>{const el=e.target.closest('.pc');if(!el||done)return;drag={id:+el.dataset.id,x:e.clientX,y:e.clientY}});
+ bd.addEventListener('pointerdown',e=>{const el=e.target.closest('.pc');if(!el||done||MODE!=='geser')return;drag={id:+el.dataset.id,x:e.clientX,y:e.clientY}});
  window.addEventListener('pointerup',e=>{
   if(!drag)return;const d=drag;drag=null;if(done)return;
   const p=arr.indexOf(d.id);if(p<0)return;
@@ -542,19 +607,19 @@ let drag=null;
  });
  window.addEventListener('pointercancel',()=>{drag=null});
  bd.addEventListener('keydown',e=>{
-  if(done)return;const b=arr.indexOf(-1),k=e.key;let p=-1;
+  if(done||MODE!=='geser')return;const b=arr.indexOf(-1),k=e.key;let p=-1;
   if(k==='ArrowLeft'&&b%N<N-1)p=b+1;else if(k==='ArrowRight'&&b%N>0)p=b-1;else if(k==='ArrowUp'&&b<N*(N-1))p=b+N;else if(k==='ArrowDown'&&b>=N)p=b-N;
   if(p>=0){e.preventDefault();slide(p);afterMove()}
  });
 })();
 function win(){
- done=true;clearInterval(timer);
+ done=true;clearInterval(timer);if(famHook())return;
  const s=Math.floor((Date.now()-t0)/1000),min=N*N;
- const st=moves<=min*6?3:moves<=min*12?2:1;
- const b=best(),k=(PICS[cur].id||cur)+'-'+N;
+ const st=moves<=min*PAR[MODE][0]?3:moves<=min*PAR[MODE][1]?2:1;
+ const b=best(),k=(PICS[cur].id||cur)+'-'+N+(MODE==='geser'?'':'-'+MODE);
  if(!b[k]||moves<b[k].moves)b[k]={moves,time:s};
  try{localStorage.setItem('kirana-best',JSON.stringify(b))}catch(e){}
- rec={id:Date.now(),name:pname(),pts:st*100*(N-2),pic:PICS[cur].name,lvl:N};saveRec();sfx('win');
+ rec={id:Date.now(),name:pname(),pts:st*100*(N-2)+(CTX==='daily'?50:0),pic:PICS[cur].name+' · '+MODES_NAME[MODE]+(CTX==='daily'?' (harian)':''),lvl:N};if(CTX==='daily')dailyDone(st);saveRec();sfx('win');AGAIN=null;$('#again').textContent='Main Lagi';$('#quizBtn').hidden=false;$('#wimg').hidden=false;
  $('#stars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
  $('#wimg').src=PICS[cur].src;
  $('#wmsg').textContent=PICS[cur].msg;
@@ -693,7 +758,7 @@ $('#file').onchange=async e=>{
   CUSTOM.push(c);
   if(!lsSet('kirana-custom',CUSTOM)){CUSTOM.pop();$('#addMsg').textContent='Penyimpanan browser penuh. Hapus gambar lain dulu.';return}
   refreshPics();buildPick();scheduleSync();
-  start(PICS.length-1);
+  CTX=null;rng=Math.random;start(PICS.length-1);
  }catch(err){$('#addMsg').textContent='Gambar tidak bisa dibuka. Coba foto berformat JPG atau PNG.'}
 };
 $('#mine').addEventListener('click',e=>{
@@ -796,7 +861,7 @@ if(gh().token)setTimeout(()=>sync(false),1500);
 /* ================= konten islami, kirim doa, tentang ================= */
 var NB=['doa','wafat','hadis','kirim','pesan'];
 const CATL={doa:'Doa',wafat:'Berbakti pada yang wafat',hadis:'Hadis',kirim:'Kirim doa',pesan:'Pesan orang tua'};
-const VER='1.2.0';
+const VER='1.3.0';
 const WA_NO='6285604987866';
 
 const DOA=[
@@ -1201,6 +1266,417 @@ $('#pwaBtn').onclick=async()=>{
 };
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(()=>{});
 greet();
+
+/* ================= v1.3: banyak mode game ================= */
+var MODE='geser',CTX=null,FAM=null,AGAIN=null,rng=Math.random;
+function RR(){return rng()}
+function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var MODES_NAME={geser:'Geser',tukar:'Tukar',seret:'Seret',putar:'Putar',gelap:'Gelap'};
+var PAR={geser:[6,12],tukar:[1.6,3],seret:[1.5,3],putar:[2,4],gelap:[2.5,5]};
+const HOW={geser:'Geser kepingan ke ruang kosong di pojok kiri bawah.',tukar:'Ketuk dua kepingan untuk saling menukar posisinya.',seret:'Seret kepingan dari bawah ke bingkai yang pas.',putar:'Ketuk kepingan untuk memutarnya sampai gambar tegak.',gelap:'Ketuk dua kepingan untuk menukar. Kepingan yang benar akan terbuka.'};
+var raf=0,gTimer=null;
+function stopGame(){cancelAnimationFrame(raf);raf=0;clearInterval(gTimer);gTimer=null}
+function mvUpd(){$('#mv').textContent=(MODE==='seret'?'Percobaan: ':'Langkah: ')+moves}
+
+/* ---------- hasil umum ---------- */
+function openWin(o){
+ $('#stars').textContent=o.stars||'';
+ $('#wt').textContent=o.title;$('#wmsg').textContent=o.msg||'';$('#wstat').textContent=o.stat||'';
+ const im=$('#wimg');if(o.img){im.src=o.img;im.hidden=false}else im.hidden=true;
+ $('#quizBtn').hidden=true;AGAIN=o.again||null;$('#again').textContent=o.againText||'Main Lagi';
+ sfx('win');setTimeout(()=>{$('#win').classList.add('on');$('#again').focus()},o.delay||0);
+}
+function showRes(o){
+ rec={id:Date.now(),name:pname(),pts:o.pts,pic:o.label,lvl:0};saveRec();
+ openWin({stars:'★'.repeat(o.st)+'☆'.repeat(3-o.st),title:o.title,msg:o.msg,stat:o.stat+' Poin: '+o.pts+'.',again:o.again,delay:300});
+}
+$('#again').onclick=()=>{$('#win').classList.remove('on');if(AGAIN)AGAIN();else{CTX=null;rng=Math.random;start((cur+1)%PICS.length)}};
+
+/* ---------- menu mode ---------- */
+const GAMES={};
+document.addEventListener('click',e=>{
+ const m=e.target.closest('[data-mode]');
+ if(m){MODE=m.dataset.mode;CTX=null;rng=Math.random;go('pick');return}
+ const g=e.target.closest('[data-g]');
+ if(g){go('game');$('#gBox').onclick=null;$('#gInfo').textContent='';GAMES[g.dataset.g]()}
+});
+
+/* ---------- puzzle: dispatcher ---------- */
+function start(i){
+ stopGame();
+ const bd=$('#board');bd.querySelectorAll('.pc,.sl').forEach(x=>x.remove());tiles={};
+ bd.style.aspectRatio=MODE==='putar'?'1':'';
+ $('#slot').style.display=MODE==='geser'?'':'none';
+ $('#tray').hidden=MODE!=='seret';$('#tray').innerHTML='';
+ $('#reshuffle').hidden=!!CTX;
+ $('#howto').textContent=HOW[MODE];
+ if(MODE==='tukar')startSwap(i,false);else if(MODE==='gelap')startSwap(i,true);else if(MODE==='seret')startSeret(i);else if(MODE==='putar')startPutar(i);else startGeser(i);
+ $('#ttl').textContent=(CTX==='fam'&&FAM?FAM.p[FAM.turn]+' · ':'')+PICS[i].name;
+ mvUpd();
+}
+function begin(i){
+ cur=i;done=false;$('#hint').style.backgroundImage=`url("${PICS[i].src}")`;
+ go('play');t0=Date.now();clearInterval(timer);timer=setInterval(tick,500);tick();
+}
+function mkTile(id,i,sq){
+ const sz=100/N,r=Math.floor(id/N),c=id%N,d=document.createElement('div');
+ d.className='pc';d.dataset.id=id;d.setAttribute('role','button');d.setAttribute('aria-label','Kepingan '+(id+1));
+ let py=r*100/(N-1);
+ if(sq){const k=1312/1199;py=(r/N+(k-1)/2)/(k-1/N)*100}
+ d.style.cssText=`width:${sz}%;height:${sz}%;background-image:url("${PICS[i].src}");background-size:${N*100}% ${sq?'auto':N*100+'%'};background-position:${c*100/(N-1)}% ${py}%`;
+ return d;
+}
+/* tukar & gelap */
+var selT=-1,dark_=false;
+function startSwap(i,dark){
+ moves=0;dark_=dark;selT=-1;const bd=$('#board');
+ arr=[...Array(N*N).keys()];
+ do{for(let k=arr.length-1;k>0;k--){const j=Math.floor(RR()*(k+1));[arr[k],arr[j]]=[arr[j],arr[k]]}}while(dark?arr.some((v,k)=>v===k):arr.every((v,k)=>v===k));
+ for(let id=0;id<N*N;id++){tiles[id]=mkTile(id,i,false);bd.insertBefore(tiles[id],$('#hint'))}
+ placeSwap();begin(i);
+}
+function placeSwap(){
+ const sz=100/N;
+ arr.forEach((id,k)=>{const d=tiles[id];d.style.left=(k%N)*sz+'%';d.style.top=Math.floor(k/N)*sz+'%';
+  d.classList.toggle('ok',id===k&&!dark_);d.classList.toggle('lk',dark_&&id===k);d.classList.toggle('dk',dark_&&id!==k);d.classList.toggle('sel',k===selT)});
+ mvUpd();
+}
+/* putar */
+var ang={};
+function startPutar(i){
+ moves=0;ang={};const bd=$('#board'),sz=100/N;
+ for(let id=0;id<N*N;id++){
+  const d=mkTile(id,i,true);d.style.left=(id%N)*sz+'%';d.style.top=Math.floor(id/N)*sz+'%';
+  ang[id]=Math.floor(RR()*4)*90;bd.insertBefore(d,$('#hint'));tiles[id]=d;
+ }
+ let nz=Object.values(ang).filter(a=>a).length;
+ for(let id=0;id<N*N&&nz<Math.ceil(N*N/2);id++){if(!ang[id]){ang[id]=90*(1+Math.floor(RR()*3));nz++}}
+ paintRot();begin(i);
+}
+function paintRot(){Object.keys(tiles).forEach(id=>{const d=tiles[id];d.style.transform=`rotate(${ang[id]}deg)`;d.classList.toggle('ok',ang[id]%360===0)});mvUpd()}
+/* seret */
+var placed=0,sd=null;
+function startSeret(i){
+ moves=0;placed=0;const bd=$('#board'),sz=100/N,tray=$('#tray');
+ for(let id=0;id<N*N;id++){
+  const s=mkTile(id,i,false);s.className='sl';s.style.left=(id%N)*sz+'%';s.style.top=Math.floor(id/N)*sz+'%';bd.insertBefore(s,$('#hint'));
+ }
+ const order=[...Array(N*N).keys()];
+ for(let k=order.length-1;k>0;k--){const j=Math.floor(RR()*(k+1));[order[k],order[j]]=[order[j],order[k]]}
+ order.forEach(id=>{const p=mkTile(id,i,false);p.className='tp';p.style.width=`calc(${100/(N+1)}% - 6px)`;p.style.height='';tray.appendChild(p)});
+ begin(i);
+}
+function lockPiece(id){
+ const t=mkTile(id,cur,false);t.className='pc ok';t.style.left=(id%N)*100/N+'%';t.style.top=Math.floor(id/N)*100/N+'%';
+ $('#board').insertBefore(t,$('#hint'));
+}
+(function(){
+ const bd=$('#board'),tray=$('#tray');
+ bd.addEventListener('click',e=>{
+  if(done)return;const el=e.target.closest('.pc');if(!el)return;
+  const id=+el.dataset.id;
+  if(MODE==='putar'){ang[id]+=90;moves++;sfx('tap');paintRot();if(Object.values(ang).every(a=>a%360===0))win();return}
+  if(MODE!=='tukar'&&MODE!=='gelap')return;
+  const p=arr.indexOf(id);
+  if(dark_&&arr[p]===p)return;
+  if(selT<0){selT=p;sfx('tap');placeSwap();return}
+  if(selT===p){selT=-1;placeSwap();return}
+  [arr[selT],arr[p]]=[arr[p],arr[selT]];selT=-1;moves++;sfx('swap');placeSwap();
+  if(arr.every((v,k)=>v===k))win();
+ });
+ function mv(e){if(sd){sd.el.style.left=(e.clientX-sd.ox)+'px';sd.el.style.top=(e.clientY-sd.oy)+'px'}}
+ tray.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.tp');if(!el||done||MODE!=='seret')return;
+  e.preventDefault();
+  const br=bd.getBoundingClientRect(),cw=(br.width-6)/N,ch=(br.height-6)/N;
+  sd={el,id:+el.dataset.id,ox:cw/2,oy:ch/2};
+  el.style.position='fixed';el.style.width=cw+'px';el.style.height=ch+'px';el.style.zIndex=30;el.style.opacity='.92';
+  mv(e);
+ });
+ window.addEventListener('pointermove',mv);
+ window.addEventListener('pointerup',e=>{
+  if(!sd)return;const s=sd;sd=null;
+  const br=bd.getBoundingClientRect(),bw=br.width-6,bh=br.height-6,x=e.clientX-br.left-3,y=e.clientY-br.top-3;
+  ['position','width','height','left','top','zIndex','opacity'].forEach(k=>s.el.style[k]='');
+  s.el.style.width=`calc(${100/(N+1)}% - 6px)`;
+  const c=Math.floor(x/(bw/N)),r=Math.floor(y/(bh/N));
+  if(x>=0&&y>=0&&c>=0&&c<N&&r>=0&&r<N){
+   moves++;
+   if(r*N+c===s.id){s.el.remove();lockPiece(s.id);placed++;sfx('ok');mvUpd();if(placed===N*N)win()}
+   else{sfx('no');s.el.classList.remove('shake');void s.el.offsetWidth;s.el.classList.add('shake');mvUpd()}
+  }
+ });
+ window.addEventListener('pointercancel',()=>{if(sd){const s=sd;sd=null;['position','width','height','left','top','zIndex','opacity'].forEach(k=>s.el.style[k]='');s.el.style.width=`calc(${100/(N+1)}% - 6px)`}});
+})();
+
+/* ---------- pasangkan kartu ---------- */
+GAMES.memori=function(){
+ $('#gTitle').textContent='Pasangkan Kartu';
+ const ids=PICS.map((p,i)=>i).sort(()=>Math.random()-.5).slice(0,6);
+ const cards=[];ids.forEach(i=>cards.push({k:i,t:0},{k:i,t:1}));cards.sort(()=>Math.random()-.5);
+ let open=[],matched=0,mv=0,lock=false;
+ $('#gBox').innerHTML='<p>Cocokkan gambar dengan namanya.</p><div class="mgrid">'+cards.map((c,x)=>`<button class="mc" data-x="${x}" aria-label="Kartu ${x+1}"><span class="back">?</span><span class="front">${c.t?`<b>${esc(PICS[c.k].name)}</b>`:`<img src="${PICS[c.k].src}" alt="">`}</span></button>`).join('')+'</div>';
+ $('#gInfo').textContent='Langkah: 0';
+ $('#gBox').onclick=e=>{
+  const b=e.target.closest('.mc');if(!b||lock||b.classList.contains('open')||b.classList.contains('ok'))return;
+  b.classList.add('open');open.push(b);sfx('tap');
+  if(open.length<2)return;
+  mv++;$('#gInfo').textContent='Langkah: '+mv;
+  const [a,c]=open.map(x=>cards[+x.dataset.x]);
+  if(a.k===c.k){
+   open.forEach(x=>{x.classList.remove('open');x.classList.add('ok')});open=[];matched++;sfx('ok');
+   if(matched===6)setTimeout(()=>{const st=mv<=9?3:mv<=14?2:1;showRes({st,pts:st*100,title:'Semua kartu cocok!',msg:'Kamu mengenali semua gambar berbakti.',stat:'Selesai dalam '+mv+' langkah.',label:'Pasangkan Kartu',again:GAMES.memori})},500);
+  }else{lock=true;setTimeout(()=>{open.forEach(x=>x.classList.remove('open'));open=[];lock=false},900)}
+ };
+};
+
+/* ---------- tebak gambar ---------- */
+GAMES.tebak=function(){
+ $('#gTitle').textContent='Tebak Gambar';
+ const ids=PICS.map((p,i)=>i).sort(()=>Math.random()-.5).slice(0,5);
+ let r=0,total=0,tg=0,ans=false;
+ function round(){
+  ans=false;const k=ids[r];
+  const opts=[k,...PICS.map((p,i)=>i).filter(i=>i!==k).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
+  $('#gInfo').textContent='Soal '+(r+1)+'/5 · Poin '+total;
+  $('#gBox').innerHTML=`<div class="gimg"><img id="gg" src="${PICS[k].src}" alt="Gambar yang harus ditebak" style="filter:blur(22px)"></div><p><b>Kebaikan apa yang sedang terlihat?</b></p>`+opts.map(i=>`<button class="opt" data-i="${i}">${esc(PICS[i].name)}</button>`).join('')+'<div class="fb" id="gfb" hidden></div>';
+  tg=Date.now();clearInterval(gTimer);
+  gTimer=setInterval(()=>{const e=(Date.now()-tg)/1000,el=$('#gg');if(el)el.style.filter=`blur(${Math.max(0,22*(1-e/14))}px)`},200);
+  $('#gBox').onclick=ev=>{
+   const b=ev.target.closest('.opt');if(!b||ans)return;ans=true;clearInterval(gTimer);$('#gg').style.filter='none';
+   const ok=+b.dataset.i===k,e=(Date.now()-tg)/1000,p=ok?Math.max(20,Math.round(100-e*5)):0;total+=p;
+   document.querySelectorAll('#gBox .opt').forEach(x=>{if(+x.dataset.i===k)x.classList.add('right')});
+   if(!ok)b.classList.add('wrong');sfx(ok?'ok':'no');
+   $('#gfb').hidden=false;$('#gfb').innerHTML=(ok?`Benar! +${p} poin. `:'Belum tepat. ')+esc(PICS[k].msg)+'<br><button class="btn small green" id="gnx">'+(r+1<5?'Lanjut':'Lihat Hasil')+'</button>';
+   $('#gnx').onclick=()=>{r++;if(r<5)round();else{const st=total>=350?3:total>=200?2:1;showRes({st,pts:total,title:'Selesai!',msg:'Kamu semakin mengenal kebaikan kepada orang tua.',stat:'Total '+total+' poin.',label:'Tebak Gambar',again:GAMES.tebak})}};
+  };
+ }
+ round();
+};
+
+/* ---------- cari beda ---------- */
+GAMES.beda=function(){
+ $('#gTitle').textContent='Cari Beda';
+ const k=Math.floor(Math.random()*PICS.length),src=PICS[k].src;
+ const em=['🎈','⭐','❤️','🌸','🍀','🦋','🍎','🌙'].sort(()=>Math.random()-.5).slice(0,5);
+ const sp=[];let g=0;
+ while(sp.length<5&&g++<800){const x=14+Math.random()*72,y=14+Math.random()*72;if(sp.every(p=>Math.hypot(p.x-x,(p.y-y)*1.094)>24))sp.push({x,y,f:false})}
+ let found=0,mis=0;
+ $('#gBox').innerHTML=`<p>Gambar kanan punya 5 tambahan. Ketuk tempat yang berbeda.</p><div class="dframes"><div class="df" data-f="a" style="background-image:url('${src}')"></div><div class="df" data-f="b" style="background-image:url('${src}')">${sp.map((s,i)=>`<span class="st" style="left:${s.x}%;top:${s.y}%">${em[i]}</span>`).join('')}</div></div><button class="btn small sun" id="gh">Petunjuk</button>`;
+ const ring=s=>document.querySelectorAll('.df').forEach(f=>f.insertAdjacentHTML('beforeend',`<i class="ring" style="left:${s.x}%;top:${s.y}%"></i>`));
+ const upd=()=>{$('#gInfo').textContent=found+'/5 · Salah '+mis};upd();
+ $('#gBox').onclick=e=>{
+  if(e.target.id==='gh'){const s=sp.find(x=>!x.f);if(s){mis++;ring(s);upd()}return}
+  const f=e.target.closest('.df');if(!f)return;
+  const r=f.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+  const s=sp.find(p=>!p.f&&Math.hypot(p.x-x,(p.y-y)*1.094)<9);
+  if(s){s.f=true;found++;ring(s);sfx('ok');upd();
+   if(found===5){const st=mis<=2?3:mis<=5?2:1;showRes({st,pts:st*100,title:'Semua perbedaan ketemu!',msg:'Matamu jeli sekali.',stat:'Kesalahan: '+mis+'.',label:'Cari Beda',again:GAMES.beda})}
+  }else{mis++;sfx('no');upd()}
+ };
+};
+
+/* ---------- benar atau salah ---------- */
+const TF=[
+["Mencium tangan Ayah dan Ibu sebelum berangkat sekolah.",1,"Salam dan cium tangan menunjukkan hormat."],
+["Membentak Ibu saat disuruh membantu.",0,"Membentak menyakiti hati orang tua."],
+["Membantu Nenek membawa belanjaan.",1,"Membantu orang tua dan kakek-nenek adalah bakti."],
+["Berbohong kepada orang tua tentang nilai ulangan.",0,"Berbohong merusak kepercayaan."],
+["Mendoakan Ayah dan Ibu setelah salat.",1,"Doa anak sangat berharga bagi orang tua."],
+["Pura-pura tidak mendengar saat dipanggil Ibu.",0,"Jawablah panggilan orang tua dengan sopan."],
+["Mengucapkan terima kasih setelah dibelikan sesuatu.",1,"Berterima kasih adalah akhlak yang baik."],
+["Membanting pintu karena marah saat dinasihati.",0,"Hadapi nasihat dengan tenang dan hormat."],
+["Menelepon Kakek untuk menanyakan kabarnya.",1,"Perhatian kecil membuat Kakek bahagia."],
+["Meminta uang dengan memaksa.",0,"Memaksa tidak sopan. Mintalah dengan baik."],
+["Merapikan tempat tidur sendiri tanpa disuruh.",1,"Mandiri meringankan pekerjaan orang tua."],
+["Menertawakan nasihat orang tua.",0,"Hargai nasihat meski belum sependapat."],
+["Meminta maaf saat melakukan kesalahan.",1,"Meminta maaf menunjukkan sikap dewasa."],
+["Menolak membantu saat Nenek sedang sakit.",0,"Saat orang tua sakit, bantuan kita sangat berarti."],
+["Menyampaikan pendapat dengan sopan saat berbeda pendapat.",1,"Boleh berbeda pendapat, asal santun."],
+["Memakai barang orang tua tanpa izin.",0,"Selalu minta izin terlebih dahulu."]
+];
+GAMES.benar=function(){
+ $('#gTitle').textContent='Benar atau Salah';
+ const q=[...TF].sort(()=>Math.random()-.5).slice(0,8);let i=0,ok=0,ans=false;
+ function show(){
+  ans=false;$('#gInfo').textContent='Soal '+(i+1)+'/8 · Benar '+ok;
+  $('#gBox').innerHTML=`<p>Apakah ini sikap yang baik?</p><h3 style="margin:6px 0 12px">${q[i][0]}</h3><button class="btn green" data-a="1">Sikap Baik</button><button class="btn pink" data-a="0">Sikap Buruk</button><div class="fb" id="gfb" hidden></div>`;
+ }
+ $('#gBox').onclick=e=>{
+  if(e.target.id==='gnx'){i++;if(i<8)show();else{const st=ok>=7?3:ok>=5?2:1;showRes({st,pts:ok*30+st*20,title:'Selesai!',msg:'Terus pilih sikap yang baik di rumah.',stat:'Benar '+ok+' dari 8.',label:'Benar atau Salah',again:GAMES.benar})}return}
+  const b=e.target.closest('[data-a]');if(!b||ans)return;ans=true;
+  const good=+b.dataset.a===q[i][1];if(good)ok++;sfx(good?'ok':'no');
+  $('#gfb').hidden=false;$('#gfb').innerHTML=(good?'Benar! ':'Belum tepat. ')+q[i][2]+'<br><button class="btn small green" id="gnx">'+(i+1<8?'Lanjut':'Lihat Hasil')+'</button>';
+ };
+ show();
+};
+
+/* ---------- tangkap kebaikan ---------- */
+GAMES.tangkap=function(){
+ $('#gTitle').textContent='Tangkap Kebaikan';
+ $('#gBox').innerHTML='<p>Geser keranjang dengan jari. Tangkap kebaikan, hindari sikap buruk. Waktu 45 detik dan 3 nyawa.</p><canvas id="cv" width="360" height="520" tabindex="0" aria-label="Permainan tangkap kebaikan" style="width:100%;border:3px solid var(--line);border-radius:14px;touch-action:none;background:linear-gradient(#bfe3ff,#fff7e0)"></canvas><button class="btn green" id="cgo">Mulai</button>';
+ const cv=$('#cv'),c=cv.getContext&&cv.getContext('2d');
+ $('#cgo').onclick=()=>{$('#cgo').hidden=true;if(c)run()};
+ function run(){
+  const GOOD=['🤲','🧹','🤝','❤️','📖','🌷'],BAD=['😠','🗯️','🙄','😤'];
+  let bx=180,items=[],score=0,lives=3,tl=45,sp=0,last=performance.now();
+  cv.onpointermove=cv.onpointerdown=e=>{const r=cv.getBoundingClientRect();bx=Math.max(32,Math.min(328,(e.clientX-r.left)/r.width*360))};
+  cv.onkeydown=e=>{if(e.key==='ArrowLeft')bx=Math.max(32,bx-30);if(e.key==='ArrowRight')bx=Math.min(328,bx+30)};
+  function end(){cancelAnimationFrame(raf);const st=score>=150?3:score>=80?2:1;showRes({st,pts:score,title:lives>0?'Waktu habis!':'Nyawa habis!',msg:'Perbanyak kebaikan dan jauhi sikap buruk.',stat:'Poin kamu '+score+'.',label:'Tangkap Kebaikan',again:GAMES.tangkap})}
+  function frame(now){
+   const dt=Math.min(.05,(now-last)/1000);last=now;tl-=dt;sp-=dt;
+   if(sp<=0){sp=.5+Math.random()*.4;const bad=Math.random()<.35,L=bad?BAD:GOOD;items.push({x:30+Math.random()*300,y:-20,v:110+Math.random()*80+(45-tl)*2,bad,e:L[Math.floor(Math.random()*L.length)]})}
+   items.forEach(i=>i.y+=i.v*dt);
+   items=items.filter(i=>{if(i.y>455&&i.y<510&&Math.abs(i.x-bx)<42){if(i.bad){lives--;score=Math.max(0,score-10);sfx('no')}else{score+=10;sfx('ok')}return false}return i.y<540});
+   c.clearRect(0,0,360,520);c.textAlign='center';c.textBaseline='middle';
+   c.font='34px serif';items.forEach(i=>c.fillText(i.e,i.x,i.y));
+   c.font='56px serif';c.fillText('🧺',bx,490);
+   c.textAlign='left';c.font='700 20px sans-serif';c.fillStyle='#2a2a4a';c.fillText('Poin '+score+'   '+'❤️'.repeat(Math.max(0,lives))+'   '+Math.max(0,Math.ceil(tl))+'d',10,24);
+   $('#gInfo').textContent='Poin '+score;
+   if(tl<=0||lives<=0){end();return}
+   raf=requestAnimationFrame(frame);
+  }
+  raf=requestAnimationFrame(frame);
+ }
+};
+
+/* ---------- jalan cerita ---------- */
+const STORY=[
+{t:"Ibu Pulang Kerja",s:[
+ {q:"Ibu baru pulang kerja dan tampak lelah. Kamu sedang asyik bermain. Apa yang kamu lakukan?",o:[["Menyambut Ibu dengan salam dan menawarkan air minum",1,"Ibu tersenyum dan berkata, Terima kasih, Nak. Rasa lelahnya terasa berkurang."],["Tetap bermain tanpa menoleh",0,"Ibu menghela napas pelan dan merasa sedikit sedih karena tidak disambut."],["Langsung meminta jajan",0,"Ibu terdiam. Permintaanmu datang di saat yang kurang tepat."]]},
+ {q:"Ibu mulai memasak dan dapur berantakan. Apa yang kamu lakukan?",o:[["Menawarkan diri mencuci sayur dan merapikan dapur",1,"Pekerjaan Ibu jadi cepat selesai dan kalian mengobrol dengan gembira."],["Menonton televisi saja",0,"Ibu mengerjakan semuanya sendiri sambil menahan lelah."],["Mengeluh karena lapar",0,"Ibu merasa terburu-buru dan makin lelah."]]},
+ {q:"Setelah makan, Ibu menasihatimu agar mengurangi bermain gawai. Sikapmu?",o:[["Mendengarkan dan berjanji dengan sopan",1,"Ibu bangga karena kamu mau mendengar nasihat."],["Membantah dengan suara keras",0,"Suasana rumah menjadi tegang dan Ibu sedih."],["Diam sambil cemberut",0,"Ibu tidak tahu apakah nasihatnya kamu pahami."]]}]},
+{t:"Ayah Meminta Tolong",s:[
+ {q:"Kamu sedang bermain bola. Ayah memintamu membeli sesuatu di warung. Apa yang kamu lakukan?",o:[["Berhenti sebentar dan segera pergi dengan senang hati",1,"Ayah tersenyum dan berterima kasih atas kesigapanmu."],["Berkata nanti saja, aku masih main",0,"Ayah akhirnya pergi sendiri dan merasa kurang dihargai."],["Pergi sambil menggerutu",0,"Ayah mendengar gerutuanmu dan merasa sedih."]]},
+ {q:"Ayah menasihatimu agar rajin belajar, tetapi kamu punya pendapat lain tentang jadwal belajar. Apa yang kamu lakukan?",o:[["Menyampaikan pendapat dengan sopan dan mendengar jawaban Ayah",1,"Ayah menghargai caramu dan kalian membuat jadwal bersama."],["Memotong dan membantah Ayah",0,"Ayah kecewa karena kamu tidak mau mendengar."],["Mengiyakan padahal tidak berniat melakukan",0,"Kamu menyimpan kebohongan dan Ayah tetap khawatir."]]},
+ {q:"Ayah pulang dalam keadaan pilek. Apa yang kamu lakukan?",o:[["Menyiapkan air hangat dan menanyakan kabarnya",1,"Ayah merasa disayangi dan lebih cepat pulih."],["Menjauh karena takut tertular",0,"Ayah merasa sendirian."],["Meminta Ayah mengantar bermain",0,"Ayah memaksakan diri padahal sedang tidak enak badan."]]}]},
+{t:"Berkunjung ke Rumah Nenek",s:[
+ {q:"Kamu tiba di rumah Nenek. Apa yang kamu lakukan pertama kali?",o:[["Mengucap salam dan mencium tangan Nenek",1,"Nenek memelukmu dengan senang."],["Langsung mencari makanan",0,"Nenek tersenyum tipis, tetapi menunggu sapaanmu."],["Langsung bermain gawai",0,"Nenek merasa kunjungannya kurang dihargai."]]},
+ {q:"Nenek menceritakan kisah yang sama untuk kesekian kali. Sikapmu?",o:[["Mendengarkan dengan sabar dan tersenyum",1,"Nenek senang karena ada yang mau mendengarkan."],["Berkata, Itu lagi, Nek?",0,"Nenek terdiam dan merasa tersinggung."],["Pergi saat Nenek masih bercerita",0,"Nenek merasa diabaikan."]]},
+ {q:"Saat pulang, Nenek memberimu bekal sederhana. Apa yang kamu lakukan?",o:[["Berterima kasih dan mendoakan kesehatan Nenek",1,"Nenek terharu dan mendoakanmu juga."],["Menolak karena merasa tidak perlu",0,"Nenek kecewa karena niat baiknya ditolak."],["Menerima tanpa mengucap apa-apa",0,"Nenek tetap sayang, tetapi kamu melewatkan kesempatan berterima kasih."]]}]}
+];
+GAMES.cerita=function(){
+ $('#gTitle').textContent='Jalan Cerita';
+ const st=STORY[Math.floor(Math.random()*STORY.length)];let i=0,ok=0,ans=false;
+ function show(){
+  ans=false;const q=st.s[i];$('#gInfo').textContent='Bagian '+(i+1)+'/'+st.s.length;
+  $('#gBox').innerHTML=`<h3>${st.t}</h3><p><b>${q.q}</b></p>`+q.o.map((o,x)=>`<button class="opt" data-x="${x}">${o[0]}</button>`).join('')+'<div class="fb" id="gfb" hidden></div>';
+ }
+ $('#gBox').onclick=e=>{
+  if(e.target.id==='gnx'){i++;if(i<st.s.length)show();else{const s=ok===3?3:ok===2?2:1;showRes({st:s,pts:ok*60,title:'Cerita selesai!',msg:ok===3?'Semua pilihanmu menyenangkan hati keluarga.':'Cobalah ulang dan pilih tindakan yang lebih baik.',stat:'Pilihan baik: '+ok+' dari 3.',label:'Jalan Cerita',again:GAMES.cerita})}return}
+  const b=e.target.closest('.opt');if(!b||ans)return;ans=true;
+  const o=st.s[i].o[+b.dataset.x];if(o[1])ok++;sfx(o[1]?'ok':'no');
+  document.querySelectorAll('#gBox .opt').forEach((x,n)=>{if(st.s[i].o[n][1])x.classList.add('right')});if(!o[1])b.classList.add('wrong');
+  $('#gfb').hidden=false;$('#gfb').innerHTML=o[2]+'<br><button class="btn small green" id="gnx">'+(i+1<st.s.length?'Lanjutkan cerita':'Lihat Hasil')+'</button>';
+ };
+ show();
+};
+
+/* ---------- susun kata ---------- */
+const WORDS=[["BERBAKTI","Menghormati dan menyayangi orang tua"],["SABAR","Tenang saat menghadapi masalah"],["DOA","Permohonan kepada Allah"],["HORMAT","Menghargai orang yang lebih tua"],["SOPAN","Bersikap dan berkata dengan baik"],["JUJUR","Berkata dan berbuat benar"],["SYUKUR","Berterima kasih kepada Allah"],["SAYANG","Perasaan cinta kepada keluarga"],["RAJIN","Giat belajar dan bekerja"],["TAAT","Patuh pada perintah yang baik"],["SALAM","Ucapan keselamatan saat bertemu"],["PEDULI","Memperhatikan orang lain"]];
+GAMES.kata=function(){
+ $('#gTitle').textContent='Susun Kata';
+ const L=[...WORDS].sort(()=>Math.random()-.5).slice(0,6);let i=0,total=0,hint=0,pick=[],lock=false,sc=[];
+ function show(){
+  const w=L[i][0];pick=[];hint=0;lock=false;
+  do{sc=w.split('').map((ch,x)=>({ch,x,u:false})).sort(()=>Math.random()-.5)}while(sc.map(s=>s.ch).join('')===w);
+  $('#gInfo').textContent='Kata '+(i+1)+'/6 · Poin '+total;
+  $('#gBox').innerHTML=`<p><b>${L[i][1]}</b></p><div class="letters ans" id="ans"></div><div class="letters" id="pool"></div><button class="btn small sun" id="gh">Petunjuk</button><div class="fb" id="gfb" hidden></div>`;
+  paint();
+ }
+ function paint(){
+  $('#ans').innerHTML=pick.length?pick.map((k,n)=>`<button class="lt" data-r="${n}">${sc[k].ch}</button>`).join(''):'<small>Ketuk huruf di bawah</small>';
+  $('#pool').innerHTML=sc.map((s,k)=>`<button class="lt ${pick.includes(k)?'used':''}" data-k="${k}">${s.ch}</button>`).join('');
+ }
+ function check(){
+  const w=L[i][0],cur_=pick.map(k=>sc[k].ch).join('');
+  if(cur_.length<w.length)return;
+  if(cur_===w){const p=hint?50:100;total+=p;sfx('ok');lock=true;
+   $('#gfb').hidden=false;$('#gfb').innerHTML=`Benar! +${p} poin.<br><button class="btn small green" id="gnx">${i+1<6?'Lanjut':'Lihat Hasil'}</button>`}
+  else{sfx('no');lock=true;$('#ans').classList.add('shake');setTimeout(()=>{pick=[];lock=false;paint()},600)}
+ }
+ $('#gBox').onclick=e=>{
+  if(e.target.id==='gnx'){i++;if(i<6)show();else{const st=total>=500?3:total>=300?2:1;showRes({st,pts:total,title:'Kata-kata tersusun!',msg:'Kamu mengenal banyak akhlak mulia.',stat:'Total '+total+' poin.',label:'Susun Kata',again:GAMES.kata})}return}
+  if(lock)return;
+  if(e.target.id==='gh'){const w=L[i][0];hint++;pick=[];for(let n=0;n<Math.min(hint,w.length-1);n++){const k=sc.findIndex((s,x)=>s.ch===w[n]&&!pick.includes(x));if(k>=0)pick.push(k)}paint();return}
+  const r=e.target.closest('[data-r]');if(r){pick.splice(+r.dataset.r);paint();return}
+  const k=e.target.closest('[data-k]');if(k&&!pick.includes(+k.dataset.k)){pick.push(+k.dataset.k);sfx('tap');paint();check()}
+ };
+ show();
+};
+
+/* ---------- urutkan kegiatan ---------- */
+const SEQ=[
+["Pagi Hari Bersama Keluarga",["Bangun tidur dan merapikan tempat tidur","Salat Subuh dan berdoa","Membantu Ibu menyiapkan sarapan","Salam dan cium tangan lalu berangkat sekolah"]],
+["Sepulang Sekolah",["Mengucap salam dan mencium tangan Ibu","Mengganti baju dan makan siang","Salat Zuhur","Mengerjakan PR dengan rajin"]],
+["Merawat Kakek yang Sakit",["Mengucap salam dan menanyakan kabar Kakek","Mengambilkan air minum dan obat","Menemani Kakek mengobrol","Mendoakan kesembuhan Kakek"]],
+["Meminta Maaf",["Menyadari bahwa kita bersalah","Menemui orang tua dengan sopan","Mengucapkan maaf dengan tulus","Berjanji memperbaiki diri"]]
+];
+GAMES.urut=function(){
+ $('#gTitle').textContent='Urutkan Kegiatan';
+ const R3=[...SEQ].sort(()=>Math.random()-.5).slice(0,3);let r=0,err=0,nxt=0,items=[];
+ function show(){
+  const s=R3[r];nxt=0;items=s[1].map((t,i)=>({t,i,d:false})).sort(()=>Math.random()-.5);
+  $('#gInfo').textContent='Ronde '+(r+1)+'/3 · Salah '+err;
+  $('#gBox').innerHTML=`<h3>${s[0]}</h3><p>Ketuk kegiatan sesuai urutan, dari yang pertama.</p><div id="ol"></div><div class="fb" id="gfb" hidden></div>`;paint();
+ }
+ function paint(){$('#ol').innerHTML=items.map((x,k)=>`<button class="opt ${x.d?'right':''}" data-k="${k}">${x.d?(x.i+1)+'. ':''}${x.t}</button>`).join('')}
+ $('#gBox').onclick=e=>{
+  if(e.target.id==='gnx'){r++;if(r<3)show();else{const st=err<=2?3:err<=5?2:1;showRes({st,pts:st*100,title:'Urutan benar semua!',msg:'Kamu paham urutan kebiasaan baik di rumah.',stat:'Kesalahan: '+err+'.',label:'Urutkan Kegiatan',again:GAMES.urut})}return}
+  const b=e.target.closest('[data-k]');if(!b)return;const x=items[+b.dataset.k];if(x.d)return;
+  if(x.i===nxt){x.d=true;nxt++;sfx('ok');paint();if(nxt===items.length){$('#gfb').hidden=false;$('#gfb').innerHTML='Urutan benar!<br><button class="btn small green" id="gnx">'+(r+1<3?'Lanjut':'Lihat Hasil')+'</button>'}}
+  else{err++;sfx('no');b.classList.add('wrong','shake');setTimeout(()=>{b.classList.remove('wrong','shake')},500);$('#gInfo').textContent='Ronde '+(r+1)+'/3 · Salah '+err}
+ };
+ show();
+};
+
+/* ---------- tantangan keluarga ---------- */
+GAMES.keluarga=function(){
+ $('#gTitle').textContent='Tantangan Keluarga';
+ $('#gBox').innerHTML=`<p>Dua pemain bergantian menyelesaikan puzzle yang sama dengan susunan awal yang sama. Pemenang adalah yang langkahnya paling sedikit, lalu waktunya tercepat.</p>
+ <label for="fa1"><b>Pemain 1</b></label><input class="nm" id="fa1" maxlength="20" value="${esc(pname())}">
+ <label for="fa2"><b>Pemain 2</b></label><input class="nm" id="fa2" maxlength="20" value="Ibu">
+ <label for="fm"><b>Mode</b></label><select class="nm" id="fm">${Object.keys(MODES_NAME).map(k=>`<option value="${k}">${MODES_NAME[k]}</option>`).join('')}</select>
+ <label for="fl"><b>Tingkat</b></label><select class="nm" id="fl"><option value="3">Mudah</option><option value="4">Sedang</option><option value="5">Sulit</option></select>
+ <button class="btn green" id="fgo">Mulai</button>`;
+ $('#fgo').onclick=()=>{
+  FAM={p:[$('#fa1').value.trim()||'Pemain 1',$('#fa2').value.trim()||'Pemain 2'],turn:0,res:[],seed:Math.floor(Math.random()*1e6),pic:Math.floor(Math.random()*BASE),mode:$('#fm').value,n:+$('#fl').value};
+  famTurn();
+ };
+};
+function famTurn(){CTX='fam';MODE=FAM.mode;N=FAM.n;rng=mul(FAM.seed);start(FAM.pic)}
+function famHook(){
+ if(CTX!=='fam'||!FAM)return false;
+ const s=Math.floor((Date.now()-t0)/1000);
+ FAM.res[FAM.turn]={n:FAM.p[FAM.turn],moves,s};
+ if(FAM.turn===0){
+  FAM.turn=1;
+  openWin({title:'Selesai, '+FAM.res[0].n+'!',msg:`${moves} langkah, waktu ${fmtT(s)}. Sekarang giliran ${FAM.p[1]}.`,again:famTurn,againText:'Mulai Giliran '+FAM.p[1],delay:450});
+ }else{
+  const [a,b]=FAM.res;let w=null;
+  if(a.moves!==b.moves)w=a.moves<b.moves?a:b;else if(a.s!==b.s)w=a.s<b.s?a:b;
+  [a,b].forEach(x=>{rec={id:Date.now()+Math.random(),name:x.n,pts:100+(w===x?50:0),pic:'Tantangan Keluarga',lvl:FAM.n};saveRec()});
+  const m=FAM.mode,n=FAM.n;CTX=null;
+  openWin({stars:'★★★',title:w?'Pemenang: '+w.n+'!':'Hasil seri!',msg:`${a.n}: ${a.moves} langkah, ${fmtT(a.s)}. ${b.n}: ${b.moves} langkah, ${fmtT(b.s)}. Keduanya hebat karena bermain bersama.`,again:()=>{FAM={p:FAM.p,turn:0,res:[],seed:Math.floor(Math.random()*1e6),pic:Math.floor(Math.random()*BASE),mode:m,n};famTurn()},againText:'Main Lagi',delay:450});
+ }
+ return true;
+}
+
+/* ---------- tantangan harian ---------- */
+function dayInfo(){
+ const k=dk();let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;
+ const ms=Object.keys(MODES_NAME);return{k,seed:h,pic:h%BASE,mode:ms[h%ms.length]};
+}
+function dailyMap(){return lsGet('kirana-daily',{})}
+function dailyStreak(){const m=dailyMap(),d=new Date();let n=0;if(!m[dk(d)])d.setDate(d.getDate()-1);while(m[dk(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function dailyDone(st){const m=dailyMap(),k=dk();if(!m[k]||st>m[k].st)m[k]={st,moves};lsSet('kirana-daily',m)}
+GAMES.harian=function(){
+ const d=dayInfo(),m=dailyMap(),dn=m[d.k];
+ $('#gTitle').textContent='Tantangan Harian';
+ $('#gBox').innerHTML=`<p>Setiap hari ada satu puzzle baru yang sama untuk semua pemain.</p><div class="fb"><b>Hari ini:</b> mode ${MODES_NAME[d.mode]}, tingkat Mudah.<br>${dn?'Selesai dengan '+'★'.repeat(dn.st)+'☆'.repeat(3-dn.st)+' ('+dn.moves+' langkah).':'Belum diselesaikan.'}<br><b>Hari beruntun:</b> ${dailyStreak()}</div><p><small>Menyelesaikan tantangan memberi bonus 50 poin.</small></p><button class="btn green" id="dgo">${dn?'Main Lagi':'Mulai Tantangan'}</button>`;
+ $('#dgo').onclick=()=>{CTX='daily';MODE=d.mode;N=3;rng=mul(d.seed);start(d.pic)};
+};
+$('#reshuffle').onclick=()=>{if(CTX)return;start(cur)};
 </script>
 </body>
 </html>
