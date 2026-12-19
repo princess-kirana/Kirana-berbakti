@@ -1,0 +1,41 @@
+name: Bangun APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Siapkan proyek Android
+        run: |
+          mkdir -p apk/www
+          cp index.html sw.js manifest.json icon-192.png logo.png apk/www/
+          if [ -d gambar ]; then cp -r gambar apk/www/; fi
+          if [ -d audio ]; then cp -r audio apk/www/; fi
+          cd apk
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "Kirana Berbakti" com.kirana.berbakti --web-dir=www
+          npx cap add android
+          npx cap sync android
+          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|&<uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><uses-permission android:name="android.permission.VIBRATE" />|' android/app/src/main/AndroidManifest.xml
+          python3 -m pip install --break-system-packages pillow
+          python3 -c "from PIL import Image;import shutil;l=Image.open('../logo.png').convert('RGBA');r='android/app/src/main/res';[l.resize((s,s)).save(f'{r}/mipmap-{d}/{n}.png') for d,s in {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}.items() for n in ('ic_launcher','ic_launcher_round','ic_launcher_foreground')];shutil.rmtree(f'{r}/mipmap-anydpi-v26')"
+      - name: Bangun APK
+        working-directory: apk/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          path: apk/android/app/build/outputs/apk/debug/app-debug.apk
+          name: kirana-berbakti-apk
