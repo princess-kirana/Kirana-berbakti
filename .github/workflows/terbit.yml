@@ -21,7 +21,7 @@ jobs:
       - name: Ekstrak ZIP dari folder unggah
         run: |
           shopt -s nullglob
-          zips=(unggah/*.zip)
+          zips=(unggah/*.zip *.zip)
           for z in "${zips[@]}"; do
             t=$(mktemp -d)
             unzip -q -o "$z" -d "$t"
