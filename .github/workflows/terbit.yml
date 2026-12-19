@@ -1,0 +1,57 @@
+name: Terbitkan Game
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  terbit:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak ZIP dari folder unggah
+        run: |
+          shopt -s nullglob
+          zips=(unggah/*.zip)
+          for z in "${zips[@]}"; do
+            t=$(mktemp -d)
+            unzip -q -o "$z" -d "$t"
+            rm -rf "$t/.github" "$t/.git" "$t/__MACOSX"
+            find "$t" -type l -delete
+            d="$t"
+            if [ ! -f "$t/index.html" ] && [ "$(ls "$t" | wc -l)" = 1 ]; then d="$t/$(ls "$t")"; fi
+            test -f "$d/index.html" || { echo "ZIP tidak berisi index.html"; exit 1; }
+            cp -a "$d"/. .
+            git rm -q "$z"
+          done
+          if [ ${#zips[@]} -gt 0 ]; then
+            mkdir -p unggah
+            touch unggah/.gitkeep
+            git config user.name github-actions
+            git config user.email github-actions@users.noreply.github.com
+            git add -A
+            git commit -m "Ekstrak ZIP" || true
+            git push
+          fi
+      - name: Siapkan situs
+        run: |
+          mkdir _site
+          cp index.html sw.js manifest.json icon-192.png logo.png _site/
+          if [ -d gambar ]; then cp -r gambar _site/; fi
+          if [ -d audio ]; then cp -r audio _site/; fi
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
