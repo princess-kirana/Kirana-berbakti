@@ -76,6 +76,14 @@ Setiap masukan, ide, dan laporan kesalahan sangat berarti untuk meningkatkan kua
 
 ---
 
+## 📜 Lisensi
+
+<p align="center"><img src="gratis.jpg" alt="Gratis digunakan semua orang" width="100%"></p>
+
+Gratis digunakan dan dibagikan. Boleh diubah untuk penggunaan gratis dengan mencantumkan nama karya asli. Selengkapnya di [LICENSE](LICENSE).
+
+---
+
 ## 🚀 Motto
 
 > "Berawal dari Kreativitas, Berkembang dengan Teknologi, dan Berkarya Tanpa Batas."
