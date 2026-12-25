@@ -80,7 +80,7 @@ Setiap masukan, ide, dan laporan kesalahan sangat berarti untuk meningkatkan kua
 
 <p align="center"><img src="gratis.jpg" alt="Gratis digunakan semua orang" width="100%"></p>
 
-Gratis digunakan dan dibagikan. Boleh diubah untuk penggunaan gratis dengan mencantumkan nama karya asli. Selengkapnya di [LICENSE](LICENSE).
+Gratis digunakan dan dibagikan. Boleh diubah untuk penggunaan gratis dengan mencantumkan nama karya asli. Selengkapnya di [LICENSE](LICENSE.md).
 
 ---
 
