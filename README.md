@@ -1,56 +1,88 @@
-# KIRANA Anak yang Berbakti
+<p align="center">
+  <img src="banner.jpg" alt="Kirana Cantik Creator - Creative Digital Developer" width="100%">
+</p>
 
-Game edukasi berbasis web tentang berbakti kepada orang tua. Dibuat oleh **KIRANA CANTIK**.
+# 🌸 KIRANA CANTIK CREATOR
 
-Mainkan: https://princess-kirana.github.io/Kirana-berbakti/
+### 🎮 Creative Digital Developer
 
-## Isi game
-- 14 mode: puzzle (geser, tukar, seret, putar, gelap), pasangkan kartu, tebak gambar, cari beda, benar atau salah, kuis tema, tangkap kebaikan, jalan cerita, susun kata, urutkan kegiatan, tantangan keluarga, tantangan harian.
-- Belajar: cara berbakti, doa untuk orang tua, doa harian, berbakti kepada orang tua yang telah wafat, hadis, kisah teladan.
-- Berbuat baik: amalan harian, kirim doa, pesan orang tua (tulis dan rekam suara), kartu ucapan, jurnal keluarga, catatan.
-- Profil, lencana, toko poin, kalender kebaikan, papan skor, mode orang tua (PIN).
-- Bisa dipasang di HP dan dibuka tanpa internet.
+Selamat datang di **KIRANA CANTIK CREATOR**!
 
-## Daftar file
-| File | Fungsi |
-|---|---|
-| `index.html` | Seluruh game (gambar sudah tertanam) |
-| `sw.js` | Service worker agar bisa dibuka tanpa internet |
-| `manifest.json` | Data aplikasi untuk dipasang di HP |
-| `icon-192.png`, `logo.png` | Ikon dan logo |
-| `gambar/daftar.json` | Daftar gambar puzzle tambahan (opsional) |
-| `audio/<kode>.mp3` | Audio bacaan doa (opsional) |
+KIRANA CANTIK CREATOR merupakan ruang kreativitas dan pengembangan teknologi digital yang berfokus pada pembuatan aplikasi web, game interaktif, media edukasi, hiburan, dan berbagai inovasi digital.
 
-## Cara unggah
-1. Buka repository `Kirana-berbakti` di GitHub.
-2. Unggah (timpa) semua file di atas.
-3. Pastikan Settings > Pages memakai branch `main` dan folder `/ (root)`.
-4. Tunggu beberapa menit, lalu buka link game. Bila tampilan lama masih muncul, tutup dan buka lagi, atau hapus data situs di browser.
+Kami percaya bahwa teknologi bukan hanya tentang kecanggihan, tetapi juga tentang kreativitas, manfaat, dan kemudahan bagi semua orang.
 
-## Unggah otomatis dan APK
-Lihat `PANDUAN-GITHUB.md` untuk workflow ekstrak ZIP, penerbitan otomatis, dan pembuatan APK Android.
+---
 
-## Menambah gambar puzzle
-1. Taruh gambar JPG, PNG, atau WebP di folder `gambar/`.
-2. Isi `gambar/daftar.json`:
-```json
-[
-  {"file": "nama-gambar.jpg", "name": "Judul Gambar", "msg": "Pesan moral setelah puzzle selesai."}
-]
-```
+## 🌟 Visi
 
-## Audio bacaan doa (opsional)
-Taruh file di folder `audio/` dengan nama sesuai kode doa: `ampun`, `isra`, `ibrahim`, `ahqaf`, `nuh`, `sapu`, `jm`, `jf`, `fatihah`, `bangun`, `tidur`, `makan`, `selesaimakan`, `keluar`, `kendaraan`. Contoh: `audio/isra.mp3`. Gunakan rekaman yang boleh dipakai dan benar bacaannya.
+Menjadi kreator digital yang terus berinovasi dalam menciptakan teknologi, aplikasi, dan permainan digital yang menarik, bermanfaat, serta mudah diakses oleh masyarakat.
 
-## Sinkron GitHub
-Catatan, skor, nama, pesan tertulis, dan data amalan disimpan ke `data/kirana-data.json` lewat token GitHub (fine-grained, hanya repository ini, izin Contents: Read and write, masa berlaku singkat). Repository publik dapat dibaca siapa saja, jadi jangan menulis rahasia di catatan. Rekaman suara dan foto jurnal tidak diunggah.
+## 🎯 Misi
 
-## Papan skor online (opsional)
-Memakai Firebase Realtime Database milik sendiri. Petunjuk dan aturan database ada di menu Pengaturan di dalam game. Gunakan nama panggilan saja.
+- Mengembangkan aplikasi digital yang inovatif.
+- Menciptakan game interaktif dan menghibur.
+- Menghadirkan media pembelajaran digital.
+- Mengembangkan teknologi yang mudah digunakan.
+- Mendukung akses melalui smartphone Android.
+- Terus belajar dan mengikuti perkembangan teknologi.
+- Menerima kritik, saran, dan masukan untuk pengembangan yang lebih baik.
 
-## Catatan penting
-- Doa, hadis, dan kisah di game perlu ditinjau oleh ustaz atau guru agama sebelum disebarkan luas. Gunakan menu Tentang > Peninjauan Konten.
-- Data pemain tersimpan di browser masing-masing. Gunakan Ekspor Cadangan di Pengaturan sebelum mengganti perangkat.
+---
 
-## Kritik dan saran
-WhatsApp: 0856-0498-7866 (atau lewat menu Tentang & Saran di dalam game).
+## 🛠️ Teknologi
+
+Teknologi yang digunakan dalam pengembangan:
+
+- HTML5
+- CSS3
+- JavaScript
+- Responsive Web Design
+- Local Storage
+- API Integration
+- Artificial Intelligence (AI)
+- GitHub
+- GitHub Pages
+- Vercel
+
+## 📱 Platform Pengembangan
+
+Fokus pengembangan pada:
+
+- Android Smartphone
+- Mobile Web Application
+- Desktop Web Application
+- Aplikasi berbasis browser
+- Sistem Offline dan Online
+
+---
+
+## 🌸 Identitas Kreator
+
+- **Creator:** KIRANA CANTIK CREATOR
+- **Maskot:** KIRANA
+- **Karakter:** Gadis chibi berjilbab pink.
+- **Bidang:** Teknologi Digital, Web Development, Game Development, dan Artificial Intelligence.
+
+---
+
+## 🤝 Kritik dan Saran
+
+Kami percaya bahwa kritik merupakan bagian penting dari perkembangan.
+
+Setiap masukan, ide, dan laporan kesalahan sangat berarti untuk meningkatkan kualitas pengembangan.
+
+💬 **WhatsApp:** [085604987866](https://wa.me/6285604987866)
+
+---
+
+## 🚀 Motto
+
+> "Berawal dari Kreativitas, Berkembang dengan Teknologi, dan Berkarya Tanpa Batas."
+
+---
+
+<p align="center">
+  © 2026 KIRANA CANTIK CREATOR<br>
+  Created with Creativity and Technology.
+</p>
